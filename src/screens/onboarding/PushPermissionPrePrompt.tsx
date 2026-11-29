@@ -19,7 +19,11 @@ import React from 'react';
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-export type PushPromptAudience = 'parent' | 'kid';
+// 'parent_routine' (pkg/day1-reachability P1) is the onboarding-time ask: it
+// promises ONE reminder at the routine's time, which is the value a shared-device
+// parent actually wants (the generic 'parent' copy offers them nothing). Body
+// interpolates {{task}}.
+export type PushPromptAudience = 'parent' | 'kid' | 'parent_routine';
 
 const DEFAULT_BUDDY_NAME = 'BUDDY';
 
@@ -32,7 +36,16 @@ interface Props {
   onDecline: () => void;
   /** Display name (used in kid voice — "{buddy_name} רוצה להזכיר..."). Defaults to BUDDY's default. */
   buddyName?: string;
+  /** For 'parent_routine': the first routine task, interpolated into {{task}}. */
+  taskName?: string;
 }
+
+// Per-audience i18n key namespace. Flat keys live in src/i18n/{he,en}.json.
+const KEY_NS: Record<PushPromptAudience, string> = {
+  parent: 'pushPrePrompt.parent',
+  kid: 'pushPrePrompt.kid',
+  parent_routine: 'pushPrePrompt.parentRoutine',
+};
 
 export const PushPermissionPrePrompt: React.FC<Props> = ({
   visible,
@@ -40,20 +53,28 @@ export const PushPermissionPrePrompt: React.FC<Props> = ({
   onAccept,
   onDecline,
   buddyName,
+  taskName,
 }) => {
   const { t } = useTranslation();
 
-  // Voice differs by audience. Keys live in src/i18n/{he,en}.json.
-  const titleKey = audience === 'parent' ? 'pushPrePrompt.parent.title' : 'pushPrePrompt.kid.title';
-  const bodyKey = audience === 'parent' ? 'pushPrePrompt.parent.body' : 'pushPrePrompt.kid.body';
-  const ctaKey = audience === 'parent' ? 'pushPrePrompt.parent.cta' : 'pushPrePrompt.kid.cta';
-  const dismissKey =
-    audience === 'parent' ? 'pushPrePrompt.parent.dismiss' : 'pushPrePrompt.kid.dismiss';
+  // Voice differs by audience.
+  const ns = KEY_NS[audience];
+  const titleKey = `${ns}.title`;
+  const bodyKey = `${ns}.body`;
+  const ctaKey = `${ns}.cta`;
+  const dismissKey = `${ns}.dismiss`;
 
   // The kid body interpolates {{name}}; without a value i18next renders the
   // literal "{{name}}". NotificationGate has no buddy name to pass, so fall back
   // to "BUDDY" — the same name the kid title uses.
-  const interpolation = audience === 'kid' ? { name: buddyName || DEFAULT_BUDDY_NAME } : undefined;
+  // 'parent_routine' interpolates {{task}}; without a value i18next would render
+  // the literal "{{task}}", so fall back to the generic routine phrase.
+  const interpolation =
+    audience === 'kid'
+      ? { name: buddyName || DEFAULT_BUDDY_NAME }
+      : audience === 'parent_routine'
+        ? { task: taskName || t('pushPrePrompt.parentRoutine.taskFallback') }
+        : undefined;
 
   return (
     <Modal
