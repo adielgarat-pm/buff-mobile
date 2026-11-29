@@ -82,6 +82,7 @@ const PARENT_RECIPIENT_TYPES = new Set([
   'anchor_recovery', // churned kids only (cron applies ever-active gate)
   'activation_nudge', // L8 — never-activated families (new cron)
   'child_invite_reminder', // child-access-paths Phase 2 — one evening reminder, child not joined (059)
+  'day1_routine_reminder', // pkg/day1-reachability P2 — one next-day reminder at the routine's time (065)
   'child_vibe_shared', // pkg/vibe-share-notification — kid-initiated positive twin of SOS
   'teen_task_added', // pkg/teen-autonomy — teen self-authored a task; FYI to parent (they can price it)
 ]);
@@ -110,6 +111,7 @@ const TYPE_TO_PREF_COLUMN: Record<string, string> = {
   anchor_recovery: 'notif_anchor_nudges',
   activation_nudge: 'notif_activation_nudges',
   child_invite_reminder: 'notif_activation_nudges',
+  day1_routine_reminder: 'notif_activation_nudges',
   kid_engagement: 'notif_child_reminders',
   // pkg/vibe-share-notification (D3): same channel as SOS — "my child reached out to me".
   child_vibe_shared: 'notif_parent_alerts',
@@ -185,6 +187,10 @@ function copyForType(
         return { title: 'כולנו צריכים התחלה חדשה לפעמים', body: `הנה דרך עדינה לעזור ל-${name} לחזור`, data: {} };
       case 'activation_nudge':
         return { title: `${name} עוד לא התחיל/ה`, body: 'בואו ננסה צעד ראשון קטן ביחד 🌱', data: {} };
+      case 'day1_routine_reminder':
+        // pkg/day1-reachability P2 — the reminder the onboarding card promised.
+        // entity_name (reward) = first routine task title. DRAFT copy (Adi gate).
+        return { title: `רגע השגרה של ${name} 🌱`, body: `הגיע הזמן של ${reward}. כמה דקות ביחד?`, data: {} };
       case 'kid_engagement':
         return { title: buddy, body: 'פה, מוכן/ה כשתרצה', data: {} };
       case 'reward_approved':
@@ -217,6 +223,10 @@ function copyForType(
       return { title: 'Everyone needs a fresh start sometimes', body: `Here's a gentle way to help ${name} return`, data: {} };
     case 'activation_nudge':
       return { title: `${name} hasn't started yet`, body: "let's try one small first step together 🌱", data: {} };
+    case 'day1_routine_reminder':
+      // pkg/day1-reachability P2 — the reminder the onboarding card promised.
+      // entity_name (reward) = first routine task title. DRAFT copy (Adi gate).
+      return { title: `${name}'s routine time 🌱`, body: `It's time for ${reward}. A few minutes together?`, data: {} };
     case 'kid_engagement':
       return { title: buddy, body: 'here, ready when you are', data: {} };
     case 'reward_approved':
