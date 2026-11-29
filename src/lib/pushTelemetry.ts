@@ -17,6 +17,7 @@
  * message. Do not add identifying fields to PushStepCtx.
  */
 import * as Sentry from '@sentry/react-native';
+import { logOnboardingEvent } from './onboardingFunnel';
 
 export type PushStep =
   | 'preprompt_shown'
@@ -48,7 +49,50 @@ const FAILURE_STATUSES = new Set(['null', 'error']);
  */
 const reported = new Set<string>();
 
+/**
+ * Per-family DB mirror (pkg/day1-reachability P0).
+ *
+ * Sentry breadcrumbs only surface on a crash/captureMessage, so we could not
+ * tell per family whether the push ask was shown, declined, or never appeared.
+ * Each step is also written to onboarding_events as event_type 'push_funnel_step'
+ * (source = step, variant = "{role}:{status}"), deduped per step+status per JS
+ * session so foreground re-registration loops don't spam the table.
+ *
+ * The family id lives in this module-level scope (set by usePushRegistration)
+ * and is ONLY used as the RLS scope of the DB row — it is never added to the
+ * Sentry payload, which stays PII-free.
+ */
+interface PushFunnelScope {
+  familyId: string | null;
+  role: string | null;
+}
+let scope: PushFunnelScope = { familyId: null, role: null };
+const mirrored = new Set<string>();
+
+export function setPushFunnelScope(next: { familyId?: string | null; role?: string | null }): void {
+  const familyId = next.familyId ?? null;
+  if (familyId !== scope.familyId) mirrored.clear(); // profile/family switch → fresh session
+  scope = { familyId, role: next.role ?? null };
+}
+
+function mirrorToFunnel(step: PushStep, ctx: PushStepCtx): void {
+  if (!scope.familyId) return;
+  const role = ctx.role ?? scope.role ?? 'unknown';
+  const status = ctx.status ?? 'none';
+  const key = `${step}:${role}:${status}`;
+  if (mirrored.has(key)) return;
+  mirrored.add(key);
+  void logOnboardingEvent({
+    familyId: scope.familyId,
+    eventType: 'push_funnel_step',
+    source: step,
+    variant: `${role}:${status}`,
+  });
+}
+
 export function logPushStep(step: PushStep, ctx: PushStepCtx = {}): void {
+  mirrorToFunnel(step, ctx);
+
   Sentry.addBreadcrumb({
     category: 'push_registration',
     message: step,

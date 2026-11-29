@@ -5,6 +5,10 @@
  * the internal per-session dedupe Set (`reported`) starts empty each time.
  */
 
+// The per-family DB mirror (day1-reachability P0) is covered in
+// pushTelemetry.funnelMirror.test.ts; keep the real Supabase client out of here.
+jest.mock('../onboardingFunnel', () => ({ logOnboardingEvent: jest.fn() }));
+
 /** Fresh copy of the mocked Sentry + logPushStep with a reset dedupe Set. */
 function load() {
   let Sentry: typeof import('@sentry/react-native');
