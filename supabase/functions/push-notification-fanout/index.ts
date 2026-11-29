@@ -190,7 +190,7 @@ function copyForType(
       case 'day1_routine_reminder':
         // pkg/day1-reachability P2 — the reminder the onboarding card promised.
         // entity_name (reward) = first routine task title. DRAFT copy (Adi gate).
-        return { title: `רגע השגרה של ${name} 🌱`, body: `הגיע הזמן של ${reward}. כמה דקות ביחד?`, data: {} };
+        return { title: `השגרה של ${name} 🌱`, body: `הגיע הזמן של ${reward}. כמה דקות ביחד?`, data: {} };
       case 'kid_engagement':
         return { title: buddy, body: 'פה, מוכן/ה כשתרצה', data: {} };
       case 'reward_approved':
@@ -226,7 +226,7 @@ function copyForType(
     case 'day1_routine_reminder':
       // pkg/day1-reachability P2 — the reminder the onboarding card promised.
       // entity_name (reward) = first routine task title. DRAFT copy (Adi gate).
-      return { title: `${name}'s routine time 🌱`, body: `It's time for ${reward}. A few minutes together?`, data: {} };
+      return { title: `${name}'s routine 🌱`, body: `It's time for ${reward}. A few minutes together?`, data: {} };
     case 'kid_engagement':
       return { title: buddy, body: 'here, ready when you are', data: {} };
     case 'reward_approved':

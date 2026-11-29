@@ -30,10 +30,15 @@ apply is Adi's go. Existing-user impact: **additive, near-zero** — the scan on
 looks at families created in the last 44h, so no historical family is touched; no
 column/table change.
 
-### To go live (Adi)
-1. Apply migration 065 (via `apply_migration`).
-2. Deploy the `push-notification-fanout` edge function.
-3. Finalize the DRAFT push copy (he+en) + the card copy.
+### LIVE as of 2026-11-29
+1. ✅ Migration 065 applied to prod (`apply_migration` — scan + cron running).
+2. ✅ Fanout deployed — **version 26, ACTIVE** (via MCP; copy humanized). This
+   deploy also shipped the VAPID web-push fix that prod (v25) was missing — a
+   forward fix, flagged to Adi.
+3. ⏳ Copy still needs Gemini + Adi final sign-off (humanized, not finalized).
+
+Nothing fires immediately: no family is in the 12–44h window with a token, and
+the P1 card that generates tokens isn't shipped yet (OTA/web, after merge).
 
 ### Known v1 limitations (follow-ups, not blockers)
 - The card shows the task picked nearest to signup time; the reminder fires at the
