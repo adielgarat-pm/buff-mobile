@@ -32,6 +32,7 @@ import { logOnboardingEvent, type PresenceAnswer } from '../../../lib/onboarding
 import { useStepReachedLog } from '../../../hooks/useStepReachedLog';
 import { crossAlert } from '../../../platform';
 import { pickFirstMission } from './pickFirstMission';
+import { OnboardingRoutinePushAsk } from './OnboardingRoutinePushAsk';
 
 type Nav   = StackNavigationProp<RootStackParamList, 'UStep6_FirstTask'>;
 type Route = RouteProp<RootStackParamList, 'UStep6_FirstTask'>;
@@ -168,6 +169,9 @@ export default function UStep6_FirstTask() {
           </>
         )}
       </View>
+
+      {/* P1 primary slot: ask right after the child finished the first task. */}
+      <OnboardingRoutinePushAsk slot="primary" active={phase === 'done'} taskName={task?.title} />
     </SafeAreaView>
   );
 }
