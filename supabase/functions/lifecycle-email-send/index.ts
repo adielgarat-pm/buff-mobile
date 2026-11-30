@@ -21,7 +21,8 @@
 //
 // NOT DEPLOYED / NOT SCHEDULED yet. Arming (Adi): set RESEND_API_KEY secret,
 // deploy this function, invoke once with ?dry=1 to review, then ?send=1, then
-// schedule the daily cron. Copy below is DRAFT — humanizer + Gemini + Adi first.
+// schedule the daily cron. Copy below: Gemini-reviewed draft (2026-11-30),
+// genderless Hebrew + singular/plural safe + CTA. Pending Adi's final sign-off.
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -32,6 +33,7 @@ const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 
 const FROM = "BUFF <hello@send.buffadhd.com>";
 const REPLY_TO = "adi@buffadhd.com";
+const APP_URL = "https://www.buffadhd.com"; // the app (buffadhd.com = landing)
 const TEMPLATE_KEY = "lc_winback"; // lc_ prefix → covered by email_logs_lifecycle_once
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
@@ -73,30 +75,53 @@ async function unsubscribeUrl(profileId: string): Promise<string> {
   return `${SUPABASE_URL}/functions/v1/email-unsubscribe?pid=${profileId}&sig=${sig}`;
 }
 
-// ─── DRAFT copy (Adi + humanizer + Gemini before arming) ─────────────────
+// ─── Gemini-reviewed draft copy (pending Adi's final sign-off) ────────────
 // Welcome-Back voice: founder-personal, kid's real data up front, zero
-// pressure, no guilt. Parent is a participant. No "subscription" wording.
+// pressure, no guilt. Parent + child are a team ("you and {child}", "together").
+// Hebrew is GENDERLESS (no פועל/ה slashes — they read as automation and break
+// the personal tone). Completion count is singular/plural safe (never "1 tasks").
+// One honest CTA to reopen the app; one-click unsubscribe in the footer.
+function completionsPhrase(n: number, lang: Lang): string {
+  if (lang === "he") return n === 1 ? "נרשמה הצלחה אחת" : `נרשמו ${n} הצלחות`;
+  return n === 1 ? "completed one task" : `completed ${n} tasks`;
+}
+
+function ctaButton(lang: Lang): string {
+  const label = lang === "he" ? "לחזור ל-BUFF" : "Open BUFF";
+  return `<div style="text-align:center;margin:22px 0 6px">` +
+    `<a href="${APP_URL}" style="display:inline-block;background:#6c5ce7;color:#fff;` +
+    `text-decoration:none;font-weight:600;font-size:16px;padding:12px 28px;` +
+    `border-radius:999px">${label}</a></div>`;
+}
+
 function renderEmail(c: Candidate, lang: Lang, unsubUrl: string): { subject: string; html: string } {
   const parent = (c.parent_name ?? "").trim();
   const child = (c.child_name ?? "").trim();
-  const n = c.completions;
+  const done = completionsPhrase(c.completions, lang);
+  const cta = ctaButton(lang);
 
   if (lang === "he") {
-    const subject = `${child} כבר התחיל/ה ב-BUFF — והכל שמור`;
+    const subject = `ההתקדמות של ${child} ב-BUFF עדיין שמורה`;
     const body = `
       <p>היי ${esc(parent)},</p>
-      <p>עדי מ-BUFF כאן. לפני כמה שבועות ${esc(child)} השלים/ה ${n} משימות אצלנו — התחלה אמיתית, וממש לא מובנת מאליה.</p>
-      <p>ראיתי שנהיה שקט, וזה לגמרי בסדר. החיים קורים, והקצב חוזר כשהוא חוזר. הכל שמור בדיוק איפה ש${esc(child)} השאיר/ה — משימה אחת קטנה היום מספיקה כדי להחזיר את התנופה.</p>
-      <p>ואם משהו לא התאים — טכני או אחר — פשוט תשיבו למייל הזה. אני קוראת הכל.</p>
+      <p>כאן עדי מ-BUFF.</p>
+      <p>לפני כמה שבועות עשיתם יחד צעד ראשון, ו${done} אצל ${esc(child)}. בתוך היומיום העמוס, גם צעד כזה דורש מיקוד — וזה שלכם.</p>
+      <p>אם השגרה סחפה אתכם וזה נדחק הצידה, אין מה להשלים ואין צורך להתחיל מחדש. הכל מחכה בדיוק איפה שעצרתם.</p>
+      <p>לפעמים כל מה שצריך כדי לחזור לתנופה זה לבחור היום משימה אחת קטנה ולעבור אותה יחד.</p>
+      ${cta}
+      <p>ואם משהו לא התאים — טכני או אחר — פשוט תשיבו למייל הזה. אני קוראת כל הודעה.</p>
       <p>עדי</p>`;
     return { subject, html: wrapHtml("he", body, unsubUrl) };
   }
 
-  const subject = `${child} made a real start on BUFF — and it's all still there`;
+  const subject = `${child}'s progress on BUFF is still saved`;
   const body = `
     <p>Hi ${esc(parent)},</p>
-    <p>It's Adi from BUFF. A few weeks ago ${esc(child)} finished ${n} tasks with us — a real start, and not a small thing.</p>
-    <p>It's been quiet since, and that's completely okay. Life happens, and the rhythm comes back when it comes back. Everything's saved exactly where ${esc(child)} left it — one small task today is enough to pick the momentum back up.</p>
+    <p>It's Adi from BUFF.</p>
+    <p>A few weeks ago you and ${esc(child)} took a first step together, and ${done}. In the middle of a busy routine, even that takes real focus — and that win is yours.</p>
+    <p>If daily life took over and the app slipped off your radar, there's nothing to catch up on and no starting over. Everything's right where you left it.</p>
+    <p>Sometimes all it takes to get going again is picking one small task today and doing it together.</p>
+    ${cta}
     <p>And if something didn't fit — technical or otherwise — just reply to this email. I read every one.</p>
     <p>Adi</p>`;
   return { subject, html: wrapHtml("en", body, unsubUrl) };
