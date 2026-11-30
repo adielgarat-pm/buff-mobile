@@ -1,6 +1,20 @@
 # STATUS — pkg/winback-email
 
-Branch `pkg/winback-email`. **Nothing deployed, nothing applied to prod, no email sent.**
+Branch `pkg/winback-email`. **FIRST BATCH SENT LIVE 2026-11-30 — 2 emails.**
+
+## Sent (2026-11-30)
+- Migrations 066 + 067 (exclude self/test) + 068 (completions >= 5) applied to prod.
+- `lifecycle-email-send` deployed; copy Gemini-reviewed + Adi-approved.
+- Dry-run clean list = **2 real churned families**; both sent + logged `sent` (no error):
+  - tal (child אייל) — **573 completions**, verified real (42 active days / 5 months, churned Oct). Power family that lapsed.
+  - Efrat (child Omer) — 51 completions.
+- Excluded: Adi's own/test logins + בדיקה/FREE names (067); Shira/גילעד (2 completions, "never connected", 068).
+- Function restored to `verify_jwt=true` after the manual send.
+
+## Still open
+- **pg_cron NOT scheduled** — manual batch only. Recommend: watch these 2 for replies/unsubscribes ~1-2 weeks, then weekly cron if clean.
+- `git push` of 068 + this STATUS was classifier-blocked this session (066/067/copy are on origin). Push manually.
+- No PR to main yet.
 
 ## Infra (done earlier, with Adi)
 - Resend account + `send.buffadhd.com` **VERIFIED** (DNS in Vercel; Workspace untouched). See [[project_winback_email_pkg]].
