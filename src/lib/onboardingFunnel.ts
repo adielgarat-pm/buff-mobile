@@ -107,7 +107,11 @@ export type OnboardingEventType =
   | 'join_parent_guard_choice'
   // pkg/anchor-routine-onboarding M3: the parent edited the routine in the
   // Step 5 preview. `variant` = 'title' | 'time' | 'remove' | 'moment'.
-  | 'routine_edited';
+  | 'routine_edited'
+  // pkg/day1-reachability P0: per-family mirror of the push-registration funnel
+  // (pushTelemetry.logPushStep). `source` = PushStep, `variant` = "{role}:{status}".
+  // Deduped per step+status per JS session. child_id is always null.
+  | 'push_funnel_step';
 
 /** UStep6 answer. 'said_no' is reserved for the P2 coached handoff. */
 export type PresenceAnswer = 'together' | 'not_now' | 'said_no';

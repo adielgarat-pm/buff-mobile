@@ -36,7 +36,7 @@ import {
   upsertDeviceToken,
 } from '../lib/pushTokens';
 import { registerWebPush } from '../lib/webPushRegistration';
-import { logPushStep } from '../lib/pushTelemetry';
+import { logPushStep, setPushFunnelScope } from '../lib/pushTelemetry';
 
 export type PermissionState = 'unknown' | 'granted' | 'denied' | 'unsupported';
 export type TokenStatus = 'idle' | 'registering' | 'registered' | 'error';
@@ -56,6 +56,12 @@ export function usePushRegistration(): UsePushRegistrationResult {
 
   const [permission, setPermission] = useState<PermissionState>('unknown');
   const [tokenStatus, setTokenStatus] = useState<TokenStatus>('idle');
+
+  // Scope the per-family funnel mirror (pkg/day1-reachability P0). Steps logged
+  // from pushTokens.ts don't know the family; the scope fills it in.
+  useEffect(() => {
+    setPushFunnelScope({ familyId: familyId ?? null, role: role ?? null });
+  }, [familyId, role]);
 
   // Guard against re-entering register() while one is in flight.
   const registering = useRef(false);

@@ -39,6 +39,7 @@ import {
   openCommunity, COMMUNITY_LINK_KEY,
   hasSeenCommunityInvite, markCommunityInviteSeen,
 } from '../../../lib/community';
+import { OnboardingRoutinePushAsk } from './OnboardingRoutinePushAsk';
 
 type Nav   = StackNavigationProp<RootStackParamList, 'UStep8_Complete'>;
 type Route = RouteProp<RootStackParamList, 'UStep8_Complete'>;
@@ -467,6 +468,11 @@ export default function UStep8_Complete() {
           </TouchableOpacity>
         </View>
       )}
+
+      {/* P1 fallback slot: for parents who skipped the first-task step and were
+          never asked at the primary slot. The session guard makes this a no-op
+          for anyone already asked in UStep6. */}
+      <OnboardingRoutinePushAsk slot="fallback" active={saved} />
     </SafeAreaView>
   );
 }
