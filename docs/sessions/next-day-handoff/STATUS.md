@@ -2,6 +2,8 @@
 
 Branch `pkg/next-day-handoff` (from `origin/main` @ `2a7df22`). Adi: "start developing" 2026-12-01; PR tonight.
 
+**Package CODE-COMPLETE 2026-12-01** — all chunks built (C1a, C1b native, C1b web, C2, C3), 7 commits, NOT pushed. Migration 069 APPLIED to prod. jest + tsc green throughout. Remaining = Adi's: open the PR (ships the client); Hat-4 device/web verification of the real tapped-push → View-as-Child (Rule 12, see IN-2026-12-01-02 for the web manual steps); confirm final chip copy via humanizer + Gemini.
+
 | Phase | State | Commit | Tests | Notes |
 |---|---|---|---|---|
 | C1a — resolver + in-app dispatch → View-as-Child | ✅ built | 89b2a74 | jest + tsc green | `child_preview` action + `day1_routine_reminder` case; bell-row tap enters View-as-Child via `previewChildId`. Migration-free, OTA-able. In-app path only. |
