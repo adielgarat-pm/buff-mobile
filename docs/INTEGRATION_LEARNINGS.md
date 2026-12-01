@@ -14,6 +14,15 @@
 
 ## Implementation Notes
 
+### IN-2026-12-01-03: 🚩 pkg/next-day-handoff C2 migration `069` written but NOT applied (awaiting Adi's clock times)
+
+- **תאריך:** 2026-12-01
+- **מקור:** CC — pkg/next-day-handoff C2 ("Start C2", Adi 2026-12-01).
+- **תיאור:** C2 is built in code — `ChildAccessStep` writes `profiles.day1_reminder_window` (evergreen enum morning/afternoon/evening), and migration `069_day1_reminder_window.sql` adds the column + updates `scan_day1_routine_reminder` (065) to anchor the reminder to that window (NULL = earliest-task default, backward-compatible). The migration was **deliberately NOT applied** while Adi is away: it CREATE-OR-REPLACEs a LIVE pg_cron scan, and the window→clock-time mapping (drafted 07:30 / 16:00 / 18:30) is Adi's product call (SPEC §8.3). The scan SQL was validated read-only against prod (dry-run executed clean; column simulated as NULL).
+- **השפעה:** The client write to `day1_reminder_window` is best-effort (try/catch) and no-ops until the column exists, so shipping the client before the migration is harmless — but the feature does nothing until BOTH land. Apply order: migration first (inert — all windows NULL until the UI ships), then the client. Nothing fires at a wrong time in between (no family has a window set).
+- **סטטוס:** `open` — Adi confirms the 3 clock times (+ chip copy, mindful of `no-seasonal-anchors`/`no-morning-focus`), then CC applies `069` via `apply_migration`.
+- **קשור ל:** `supabase/migrations/069_day1_reminder_window.sql`, `src/screens/onboarding/unified/ChildAccessStep.tsx`, migration 065, `docs/sessions/next-day-handoff/`
+
 ### IN-2026-12-01-01: 🚩 Tapping a system-tray push does NOT navigate anywhere — there is no response listener
 
 - **תאריך:** 2026-12-01
