@@ -8,7 +8,7 @@
  * The chain under test end-to-end: push data → resolveRouteAction → NavInstruction.
  */
 import { resolveRouteAction } from '../notificationRouter';
-import { routeActionToNavigation } from '../notificationResponseBridge';
+import { routeActionToNavigation } from '../notificationResponseBridgeCore';
 
 describe('routeActionToNavigation', () => {
   it('child_preview → reset ParentApp/ParentDashboard carrying previewChildId', () => {

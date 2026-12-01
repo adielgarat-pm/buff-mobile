@@ -23,14 +23,18 @@
 - **סטטוס:** `resolved` in code on `pkg/next-day-handoff` (C1a + C1b built, jest+tsc green); **pending Hat-4** Android device verification + the web-SW parity follow-up.
 - **קשור ל:** `src/navigation/navigationRef.ts`, `src/lib/notificationResponseBridge.ts`, `src/lib/notificationRouter.ts`, `src/components/NotificationGate.tsx`, `src/navigation/RootNavigator.tsx`, `src/screens/parent/NotificationFeedScreen.tsx`, `docs/sessions/next-day-handoff/`, REVIEW F6, #524
 
-### IN-2026-12-01-02: 🚩 Web push-response routing still opens `/` and ignores the payload (C1b parity gap)
+### IN-2026-12-01-02: Web push-response routing — built (parity with native C1b)
 
 - **תאריך:** 2026-12-01
-- **מקור:** CC — pkg/next-day-handoff C1b, after wiring the native tray-tap bridge.
-- **תיאור:** C1b's `notificationResponseBridge` is native-only (`Platform.OS === 'web'` → no-op) because tray-tap handling on web lives in the service worker, not JS. `public/service-worker.js` (notificationclick) opens `/` without reading `data.type`/`child_id` (REVIEW F6, same as native was). So a web parent tapping a day-1 reminder still lands on a cold app, not View-as-Child.
-- **השפעה:** Honest platform split per CLAUDE.md ("unify the signal, split the action"): native routes now, web is deferred. The web fix is a separate, SW-level change that needs web-push end-to-end verification (a sent web push, tapped) — not bundled into the native listener. Until then, next-day handoff deep-linking is **Android-only**.
-- **סטטוס:** `open` (web-SW payload routing — the C1b parity follow-up).
-- **קשור ל:** `public/service-worker.js`, `src/lib/notificationResponseBridge.ts`, IN-2026-12-01-01, REVIEW F6
+- **מקור:** CC — pkg/next-day-handoff C1b web parity (Adi "handle the web side" 2026-12-01).
+- **תיאור:** On web the tap is handled by the service worker, not JS. `public/service-worker.js` `notificationclick` used to open `/` and ignore `event.notification.data`. **Confirmed the data is there:** the fanout attaches `{type, child_id, entity_id, family_id}` to BOTH the Expo push and the web push (`push-notification-fanout/index.ts` ~L590) — the `data: {}` in each `copyForType` branch is overwritten before dispatch. So the SW already had the routing payload; it just dropped it on click.
+- **השפעה:** Wired, reusing the same core as native ("unify the signal, split the action"):
+  - `notificationResponseBridgeCore.ts` — platform-agnostic resolver→navigationRef dispatch + hydration gate + `startNavFlushWatcher` (no expo, no SW, no Platform).
+  - `notificationResponseBridge.ts` (native) + `notificationResponseBridge.web.ts` (web) — thin transports over the core. Base `.ts` = native/default, `.web.ts` = web override (the project's split convention, e.g. `openExternalUrl.ts`/`.web.ts`; tsc resolves the base).
+  - `service-worker.js` `notificationclick`: window open → `focus()` + `postMessage({ __buffNotification: data })`; no window → `openWindow('/?__buffNotif=<json>')`. The web transport reads the SW message (warm) and the `?__buffNotif` param (cold open), then strips the param via `history.replaceState`.
+  - Result: a web-push tap routes the same as native — `child_preview` → reset into View-as-Child, `parent_*` → navigate — gated on the onboarded-parent branch being mounted.
+- **סטטוס:** `resolved` in code (jest 13/13 + tsc clean). **Pending runtime verification (Hat-4, same class as native):** a real web push can't be synthesized in preview and the cold-open routing is auth-gated. Manual check: signed in as an onboarded parent on web, (a) load `/?__buffNotif=%7B%22type%22%3A%22day1_routine_reminder%22%2C%22child_id%22%3A%22<id>%22%7D` → should enter View-as-Child on that child; (b) with a real web push subscription, send a `day1_routine_reminder` and tap it.
+- **קשור ל:** `public/service-worker.js`, `src/lib/notificationResponseBridge.web.ts`, `src/lib/notificationResponseBridgeCore.ts`, IN-2026-12-01-01, REVIEW F6
 
 ### IN-2026-10-21-02: `waitFor(() => expect(el).toBeNull())` can time out by itself — the failure message is the slow part
 
