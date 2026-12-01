@@ -4,23 +4,28 @@ Branch `pkg/next-day-handoff` (from `origin/main` @ `2a7df22`). Adi: "start deve
 
 | Phase | State | Commit | Tests | Notes |
 |---|---|---|---|---|
-| C1a — resolver + in-app dispatch → View-as-Child | ✅ built | (this commit) | jest 7/7 + tsc green | `child_preview` action + `day1_routine_reminder` case; bell-row tap enters View-as-Child via `previewChildId`. Migration-free, OTA-able. In-app path only. |
-| **C1b — system-tray tap → navigation bridge** | 🚩 **flagged, NOT built** | — | — | **The primary next-day value.** No push-response listener exists today (IN-2026-12-01-01). New app-wide, native, cross-cutting infra → needs its own chunk + Hat-4 evidence. **Awaiting Adi go.** |
+| C1a — resolver + in-app dispatch → View-as-Child | ✅ built | 89b2a74 | jest + tsc green | `child_preview` action + `day1_routine_reminder` case; bell-row tap enters View-as-Child via `previewChildId`. Migration-free, OTA-able. In-app path only. |
+| **C1b — system-tray tap → navigation bridge** | ✅ **built** (Adi "Build C1b" 2026-12-01) | (this commit) | jest 13/13 + tsc green | `navigationRef` + `currentRootRouteName()` attached to the container; `notificationResponseBridge` wires warm (`addNotificationResponseReceivedListener`) + cold-start (`getLastNotificationResponseAsync`) → resolver → `navigationRef`, init'd from `NotificationGate`. Hydration gate = dispatch only when root route is `ParentApp` (children already loaded), 10s fail-open TTL. `child_preview` → `reset` (UStep8 seam); `parent_*` → `navigate`. Also fixes REVIEW F6 for parent-side pushes. **Native-only; unverified on device (Rule 12) + web deferred.** |
 | C3 — measure handoff | ⏸ deferred | — | — | Worth wiring only once C1b lands (the tray path is the one to measure). `day1_push_opened` already in the event union. |
 | C2 — "when tomorrow" anchor | ⏸ held | — | — | Schema add (`day1_reminder_window`) — **Adi gate**, not started per the no-schema-without-approval rule. |
 
-## Why C1 stopped at the in-app half
-Building C1a revealed that tapping a **system push** routes nowhere today — only the in-app bell feed consumes `resolveRouteAction` (IN-2026-12-01-01). Shipping a brand-new app-wide notification-response listener unverified (no device, Adi away) would risk every notification type (Rule 12). So: built the safe, pure, tested core; flagged the tray-bridge (C1b) as the real decision.
+## C1b — what shipped
+Building C1a revealed that tapping a **system push** routed nowhere (only the in-app bell feed consumed `resolveRouteAction` — IN-2026-12-01-01, REVIEW F6). Adi approved building the bridge ("Build C1b", 2026-12-01). What's now wired:
+- **`src/navigation/navigationRef.ts`** — `createNavigationContainerRef` so non-React code can drive the one container; `currentRootRouteName()` reports the mounted auth branch. Attached `ref={navigationRef}` on the container in `RootNavigator`.
+- **`src/lib/notificationResponseBridge.ts`** — `routeActionToNavigation` (pure, unit-tested) + `initNotificationResponseBridge` (warm listener + cold-start `getLastNotificationResponseAsync` + nav-state flush). Init'd once from `NotificationGate`'s mount effect.
+- **Hydration gate:** a parent-app deep link fires only once `currentRootRouteName() === 'ParentApp'`. RootNavigator mounts that branch *after* children load, so the `previewChildId` consumer (ParentDashboard ~L591) always sees a populated child list. Pending action flushed on every nav-state change; dropped after a 10s fail-open TTL (worst case = app opens where it was, i.e. today's behavior).
+- **Dispatch seams:** `child_preview` → `reset` into ParentApp/ParentDashboard (byte-for-byte UStep8_Complete's shared-device handoff); `parent_dashboard`/`parent_tasks`/`parent_rewards` → `navigate` (mirrors NotificationFeedScreen). Kid-side `child_dashboard`/`child_rewards` → open-only (deferred).
+- **Scope bonus:** parent-side pushes (SOS, reward, activation nudge) now route on a tray tap, not just the day-1 reminder — closes REVIEW F6 on the parent surface.
 
 ## Verification done
-- jest: `src/lib/__tests__/nextDayHandoffRouting.test.ts` 3/3 + existing routing 4/4. `npx tsc --noEmit` exit 0.
-- NOT done: Rule 11 first-touch (needs C1b + a device), web parity, Hat-4. The in-app path is unit-verified only.
+- jest: `notificationResponseBridge.test.ts` (new) + `nextDayHandoffRouting.test.ts` = 13/13; `NotificationGate.banner` 7/7 (no regression); `npx tsc --noEmit` exit 0.
+- **NOT done — pending:** Rule 12 Android device run (the listener + cold-start + reset were not exercised on a device — only the pure layer is unit-verified); web parity (service-worker payload routing — IN-2026-12-01-02); Rule 11 first-touch end-to-end (needs a real next-day cron push + a device).
 
 ## Gate
 Runtime reach still depends on #524 merged + its P1 token ask live (SPEC §7). This branch is independent code-wise, but produces no user-visible next-day behavior until C1b + #524.
 
 ## Open for Adi (SPEC §8 + this session)
-1. **C1b:** approve building the tray→nav bridge (native, needs Hat-4), or hold.
+1. **C1b built** → needs a **Hat-4 Android device check**: send/trigger a `day1_routine_reminder` push, tap it from the tray (and from a cold kill), confirm it lands in View-as-Child on the right child. (Rule 12 — code is jest+tsc only.)
 2. Approve schema add for C2 + pick send-window times.
 3. Confirm sequencing after #524.
 4. Copy direction (final via humanizer + Gemini).
