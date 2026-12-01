@@ -29,6 +29,7 @@ import { usePushRegistration } from '../hooks/usePushRegistration';
 import { usePushPromptDismiss } from '../hooks/usePushPromptDismiss';
 import { useKidLocalNotifications } from '../hooks/useKidLocalNotifications';
 import { setupNotifications } from '../lib/notificationHandler';
+import { initNotificationResponseBridge } from '../lib/notificationResponseBridge';
 import { logPushStep } from '../lib/pushTelemetry';
 import { getCurrentRoute, subscribeCurrentRoute } from '../lib/currentRoute';
 import { PushPermissionPrePrompt } from '../screens/onboarding/PushPermissionPrePrompt';
@@ -74,6 +75,9 @@ export const NotificationGate: React.FC = () => {
     setupNotifications().catch((err) => {
       if (__DEV__) console.warn('[NotificationGate] setupNotifications failed:', err);
     });
+    // Wire tray-tap → navigation (C1b). Native-only; returns a cleanup fn.
+    const teardownBridge = initNotificationResponseBridge();
+    return teardownBridge;
   }, []);
 
   // Decide whether to show the pre-prompt modal

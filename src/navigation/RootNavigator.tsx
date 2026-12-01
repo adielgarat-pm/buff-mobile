@@ -12,6 +12,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import { NavigationContainer, type NavigationState } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
+import { navigationRef } from './navigationRef';
 import { useAuth } from '../contexts/AuthContext';
 import { useMode } from '../contexts/ModeContext';
 import { useChildrenDashboard } from '../hooks/useChildrenDashboard';
@@ -226,6 +227,7 @@ export default function RootNavigator() {
 
   return (
     <NavigationContainer
+      ref={navigationRef}
       key={authIdentity ?? 'signed-out'}
       linking={containerLinking}
       onStateChange={onNavStateChange}

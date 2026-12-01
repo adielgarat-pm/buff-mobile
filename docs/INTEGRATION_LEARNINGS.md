@@ -14,6 +14,37 @@
 
 ## Implementation Notes
 
+### IN-2026-12-01-03: 🚩 pkg/next-day-handoff C2 migration `069` written but NOT applied (awaiting Adi's clock times)
+
+- **תאריך:** 2026-12-01
+- **מקור:** CC — pkg/next-day-handoff C2 ("Start C2", Adi 2026-12-01).
+- **תיאור:** C2 is built in code — `ChildAccessStep` writes `profiles.day1_reminder_window` (evergreen enum morning/afternoon/evening), and migration `069_day1_reminder_window.sql` adds the column + updates `scan_day1_routine_reminder` (065) to anchor the reminder to that window (NULL = earliest-task default, backward-compatible). The migration was **deliberately NOT applied**: it CREATE-OR-REPLACEs a LIVE pg_cron scan. Window→clock-time mapping set by Adi 2026-12-01: **morning 08:00 / afternoon 17:00 / evening 20:00** (SPEC §8.3). Chip labels aligned to evergreen time-of-day (Morning/Afternoon/Evening). The scan SQL was validated read-only against prod (dry-run executed clean; column simulated as NULL).
+- **השפעה:** The client write to `day1_reminder_window` is best-effort (try/catch) and no-ops until the column exists, so shipping the client before the migration is harmless — but the feature does nothing until BOTH land. Apply order: migration first (inert — all windows NULL until the UI ships), then the client. Nothing fires at a wrong time in between (no family has a window set).
+- **סטטוס:** `resolved` — Adi set times 08:00/17:00/20:00; `069` APPLIED to prod 2026-12-01 (col+CHECK present, scan runs clean, `*/30` cron intact). Inert until the client build ships a parent-set window. Chip copy still draft (humanizer + Gemini).
+- **קשור ל:** `supabase/migrations/069_day1_reminder_window.sql`, `src/screens/onboarding/unified/ChildAccessStep.tsx`, migration 065, `docs/sessions/next-day-handoff/`
+
+### IN-2026-12-01-01: 🚩 Tapping a system-tray push does NOT navigate anywhere — there is no response listener
+
+- **תאריך:** 2026-12-01
+- **מקור:** CC — pkg/next-day-handoff C1, inspecting how the day-1 routine reminder (#524) lands.
+- **תיאור:** `notificationRouter.resolveRouteAction` maps a notification type → a nav action, but its ONLY consumer is `NotificationFeedScreen.onRowPress` (the in-app bell feed). There is **no `addNotificationResponseReceivedListener` / `useLastNotificationResponse` / `getLastNotificationResponseAsync` anywhere in `src`** (grep-verified). `notificationHandler.ts`'s header claims "listener registration (tap responses)" but the file only sets `setNotificationHandler` (foreground) + the Android channel. So tapping a **system push** from the tray/cold-start opens the app to the default route (parent dashboard) — it never routes by type. Every push type that "should deep-link on tap" silently doesn't; only the in-app bell row does.
+- **השפעה:** Resizes pkg/next-day-handoff C1. The in-app half (bell-row tap → View-as-Child) is a pure, OTA-able resolver change (**C1a built**: `child_preview` action + `day1_routine_reminder` case + feed dispatch, migration-free, jest+tsc green). The **primary** next-day value — parent taps the actual push and lands in View-as-Child — needed a NEW app-wide push-response→navigation bridge. **C1b now built** (Adi "Build C1b" 2026-12-01): `src/navigation/navigationRef.ts` (`createNavigationContainerRef` + `currentRootRouteName()`), attached to the single `<NavigationContainer>`; `src/lib/notificationResponseBridge.ts` wires `addNotificationResponseReceivedListener` (warm) + `getLastNotificationResponseAsync` (cold start) → `resolveRouteAction` → `routeActionToNavigation` → `navigationRef`, initialised from `NotificationGate`. Hydration gate: parent-app deep links fire only once `currentRootRouteName() === 'ParentApp'` (RootNavigator mounts that branch only after children load — exactly what the `previewChildId` consumer needs), flushed on every nav-state change, dropped after a 10s fail-open TTL. `child_preview` uses `reset` (UStep8's proven shared-device seam); `parent_*` use `navigate` (mirrors the feed); kid-side `child_dashboard`/`child_rewards` are open-only (deferred — own branch + device check). This also closes REVIEW F6 for parent-side pushes (SOS, reward, activation nudge now route on tap, not just day-1). **Unverified:** native Rule 12 (no device run yet — jest+tsc only); web (service-worker payload routing in `public/service-worker.js` still opens `/` — the parity follow-up, flagged below).
+- **סטטוס:** `resolved` in code on `pkg/next-day-handoff` (C1a + C1b built, jest+tsc green); **pending Hat-4** Android device verification + the web-SW parity follow-up.
+- **קשור ל:** `src/navigation/navigationRef.ts`, `src/lib/notificationResponseBridge.ts`, `src/lib/notificationRouter.ts`, `src/components/NotificationGate.tsx`, `src/navigation/RootNavigator.tsx`, `src/screens/parent/NotificationFeedScreen.tsx`, `docs/sessions/next-day-handoff/`, REVIEW F6, #524
+
+### IN-2026-12-01-02: Web push-response routing — built (parity with native C1b)
+
+- **תאריך:** 2026-12-01
+- **מקור:** CC — pkg/next-day-handoff C1b web parity (Adi "handle the web side" 2026-12-01).
+- **תיאור:** On web the tap is handled by the service worker, not JS. `public/service-worker.js` `notificationclick` used to open `/` and ignore `event.notification.data`. **Confirmed the data is there:** the fanout attaches `{type, child_id, entity_id, family_id}` to BOTH the Expo push and the web push (`push-notification-fanout/index.ts` ~L590) — the `data: {}` in each `copyForType` branch is overwritten before dispatch. So the SW already had the routing payload; it just dropped it on click.
+- **השפעה:** Wired, reusing the same core as native ("unify the signal, split the action"):
+  - `notificationResponseBridgeCore.ts` — platform-agnostic resolver→navigationRef dispatch + hydration gate + `startNavFlushWatcher` (no expo, no SW, no Platform).
+  - `notificationResponseBridge.ts` (native) + `notificationResponseBridge.web.ts` (web) — thin transports over the core. Base `.ts` = native/default, `.web.ts` = web override (the project's split convention, e.g. `openExternalUrl.ts`/`.web.ts`; tsc resolves the base).
+  - `service-worker.js` `notificationclick`: window open → `focus()` + `postMessage({ __buffNotification: data })`; no window → `openWindow('/?__buffNotif=<json>')`. The web transport reads the SW message (warm) and the `?__buffNotif` param (cold open), then strips the param via `history.replaceState`.
+  - Result: a web-push tap routes the same as native — `child_preview` → reset into View-as-Child, `parent_*` → navigate — gated on the onboarded-parent branch being mounted.
+- **סטטוס:** `resolved` in code (jest 13/13 + tsc clean). **Pending runtime verification (Hat-4, same class as native):** a real web push can't be synthesized in preview and the cold-open routing is auth-gated. Manual check: signed in as an onboarded parent on web, (a) load `/?__buffNotif=%7B%22type%22%3A%22day1_routine_reminder%22%2C%22child_id%22%3A%22<id>%22%7D` → should enter View-as-Child on that child; (b) with a real web push subscription, send a `day1_routine_reminder` and tap it.
+- **קשור ל:** `public/service-worker.js`, `src/lib/notificationResponseBridge.web.ts`, `src/lib/notificationResponseBridgeCore.ts`, IN-2026-12-01-01, REVIEW F6
+
 ### IN-2026-10-21-02: `waitFor(() => expect(el).toBeNull())` can time out by itself — the failure message is the slow part
 
 - **תאריך:** 2026-10-21

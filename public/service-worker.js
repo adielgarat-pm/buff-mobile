@@ -53,15 +53,37 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  // Focus the existing PWA window or open a new one.
+  // Routing data the fanout attached to the push ({type, child_id, entity_id}).
+  // C1b: hand it to the app so a web-push tap lands on the screen it's about
+  // (e.g. the day-1 reminder → View-as-Child), the browser twin of the native
+  // tray tap. The app consumes it via notificationResponseBridge.web.ts.
+  const data = event.notification.data || {};
   event.waitUntil(
     self.clients
       .matchAll({ type: 'window', includeUncontrolled: true })
       .then((clientList) => {
+        // A window is open → focus it and post the routing intent to it.
         for (const client of clientList) {
-          if ('focus' in client) return client.focus();
+          if ('focus' in client) {
+            return Promise.resolve(client.focus()).then((focused) => {
+              const target = focused || client;
+              if (target && 'postMessage' in target) {
+                target.postMessage({ __buffNotification: data });
+              }
+              return target;
+            });
+          }
         }
-        return self.clients.openWindow('/');
+        // No window open → cold-open a tab carrying the intent in the URL; the
+        // app reads ?__buffNotif=<json> at startup. Fall back to '/' if the
+        // payload can't be serialized.
+        let url = '/';
+        try {
+          url = '/?__buffNotif=' + encodeURIComponent(JSON.stringify(data));
+        } catch (e) {
+          url = '/';
+        }
+        return self.clients.openWindow(url);
       }),
   );
 });

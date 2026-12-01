@@ -21,7 +21,7 @@
  * local reminder (UStep7_Phone.inviteLater) is deliberately gone — a single
  * reminder owner keeps the "cap 1-2" honest.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -47,12 +47,21 @@ function genderSuffix(gender?: string): '_m' | '_f' {
 
 type CardKey = AccessMode;
 
+// pkg/next-day-handoff C2 — the "when tomorrow" anchor. Stored evergreen
+// (time-of-day, not season-bound); the UI label is draft copy. null = skip =
+// the scan keeps its earliest-task default (fully backward-compatible).
+type ReminderWindow = 'morning' | 'afternoon' | 'evening';
+
 export default function ChildAccessStep() {
   const navigation         = useNavigation<Nav>();
   const { params }         = useRoute<Route>();
   const { t }              = useTranslation();
   const { isRTL }          = useRTLStyles();
   const { familyId } = useAuth();
+
+  // C2 anchor: the parent pre-selects when they'll sit down tomorrow (or skips).
+  // An access-card tap below commits it alongside access_mode.
+  const [reminderWindow, setReminderWindow] = useState<ReminderWindow | null>(null);
 
   useStepReachedLog('7_access', familyId);
 
@@ -86,7 +95,9 @@ export default function ChildAccessStep() {
     try {
       await supabase
         .from('profiles')
-        .update({ access_mode: mode } as never)
+        // C2: persist the next-day reminder window chosen above (null = skip →
+        // scan_day1_routine_reminder keeps its earliest-task default).
+        .update({ access_mode: mode, day1_reminder_window: reminderWindow } as never)
         .eq('id', params.childProfileId);
     } catch { /* non-fatal — the event below still records the choice */ }
     void logOnboardingEvent({
@@ -100,6 +111,13 @@ export default function ChildAccessStep() {
 
   // "I'll send it tonight" — feeds the day-1 reminder cohort (scheduled in Chunk 4).
   const sendTonight = () => { void choose('own_phone', true); };
+
+  // C2 anchor options — evergreen keys, draft labels (humanizer + Gemini + Adi).
+  const windowOptions: { key: ReminderWindow; label: string }[] = [
+    { key: 'morning',   label: t('onboarding.access.whenMorning') },
+    { key: 'afternoon', label: t('onboarding.access.whenAfternoon') },
+    { key: 'evening',   label: t('onboarding.access.whenEvening') },
+  ];
 
   // Card definitions, keyed by access mode. shared_device: Complete resets
   // straight into View-as-Child (the handoff ritual).
@@ -191,6 +209,38 @@ export default function ChildAccessStep() {
             </View>
           );
         })}
+
+        {/* C2 — one quiet, skippable row: when will you two sit down tomorrow?
+            Pre-selects the next-day reminder window; an access card above
+            commits it. Visually secondary so it never reads as a 4th decision. */}
+        <View style={styles.whenBlock}>
+          <Text style={[styles.whenPrompt, isRTL && styles.textRight]}>
+            {t('onboarding.access.whenPrompt')}
+          </Text>
+          <View style={[styles.whenRow, isRTL && styles.rowReverse]}>
+            {windowOptions.map((opt) => {
+              const selected = reminderWindow === opt.key;
+              return (
+                <TouchableOpacity
+                  key={opt.key}
+                  testID={`onb-when-${opt.key}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  style={[styles.chip, selected && styles.chipSelected]}
+                  onPress={() => setReminderWindow(selected ? null : opt.key)}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                    {opt.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <Text style={[styles.whenHint, isRTL && styles.textRight]}>
+            {t('onboarding.access.whenHint')}
+          </Text>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -218,4 +268,13 @@ const styles = StyleSheet.create({
   secondaryText: { color: T.accent, fontSize: 14, fontWeight: '600' },
   rowReverse:    { flexDirection: 'row-reverse' },
   textRight:     { textAlign: 'right' },
+  // C2 "when tomorrow" anchor — quiet, secondary to the access cards.
+  whenBlock:        { marginTop: 8 },
+  whenPrompt:       { color: T.text, fontSize: 14, fontWeight: '600', marginBottom: 10 },
+  whenRow:          { flexDirection: 'row', gap: 8 },
+  chip:             { flex: 1, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 10, borderWidth: 1, borderColor: T.cardBorder, backgroundColor: T.card, alignItems: 'center' },
+  chipSelected:     { borderColor: T.accent, backgroundColor: '#F5F3FF' },
+  chipText:         { color: T.textMuted, fontSize: 13, fontWeight: '600', textAlign: 'center' },
+  chipTextSelected: { color: T.accent },
+  whenHint:         { color: T.textMuted, fontSize: 12, marginTop: 8, lineHeight: 16 },
 });

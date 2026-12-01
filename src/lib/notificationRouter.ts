@@ -32,6 +32,13 @@ export type RouteAction =
   | { kind: 'parent_tasks'; childId?: string }
   | { kind: 'child_dashboard' }
   | { kind: 'child_rewards' }
+  // pkg/next-day-handoff C1 — the day-1 routine reminder's whole promise is
+  // "sit with {child} now, at routine time". So its tap lands the parent IN the
+  // child's routine screen (View-as-Child), not a cold parent dashboard. The
+  // caller enters preview by passing `childId` as ParentDashboard's previewChildId
+  // param, reusing the existing consumer (ParentDashboardScreen ~L591 →
+  // enterChildPreview) that UStep8's shared-device reset already relies on.
+  | { kind: 'child_preview'; childId?: string }
   | { kind: 'noop' };
 
 /**
@@ -69,6 +76,11 @@ export function resolveRouteAction(data: PushNotificationData): RouteAction {
       // Evening reminder (059) — the dashboard's "Invite a child" card is where
       // the parent sends the link.
       return { kind: 'parent_dashboard', childId: data.child_id };
+    case 'day1_routine_reminder':
+      // pkg/day1-reachability P2 reminder → pkg/next-day-handoff C1. Land the
+      // parent straight in View-as-Child on this child's routine, the moment the
+      // copy promised. child_id is attached by the fanout for this type.
+      return { kind: 'child_preview', childId: data.child_id };
     case 'kid_engagement':
       return { kind: 'child_dashboard' };
     case 'reward_approved':
