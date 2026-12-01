@@ -8,7 +8,7 @@ Branch `pkg/next-day-handoff` (from `origin/main` @ `2a7df22`). Adi: "start deve
 | **C1b — system-tray tap → navigation bridge (native)** | ✅ **built** (Adi "Build C1b" 2026-12-01) | 680e90c | jest 13/13 + tsc green | `navigationRef` + `currentRootRouteName()` attached to the container; `notificationResponseBridge` wires warm (`addNotificationResponseReceivedListener`) + cold-start (`getLastNotificationResponseAsync`) → resolver → `navigationRef`, init'd from `NotificationGate`. Hydration gate = dispatch only when root route is `ParentApp` (children already loaded), 10s fail-open TTL. `child_preview` → `reset` (UStep8 seam); `parent_*` → `navigate`. Also fixes REVIEW F6 for parent-side pushes. **Unverified on device (Rule 12).** |
 | **C1b-web — web-push tap parity** | ✅ **built** (Adi "handle the web side" 2026-12-01) | (this commit) | jest 13/13 + tsc green | Extracted shared `notificationResponseBridgeCore.ts`; added `notificationResponseBridge.web.ts` (SW `postMessage` + `?__buffNotif` cold-open param). `service-worker.js` `notificationclick` now routes by `event.notification.data` (the fanout already attaches `{type,child_id}` to the web push too — IN-2026-12-01-02). Same core → same destinations as native. **Runtime-unverified (auth-gated + needs a real web push); manual steps in IN-2026-12-01-02.** |
 | C3 — measure handoff | ⏸ deferred | — | — | Worth wiring only once C1b lands (the tray path is the one to measure). `day1_push_opened` already in the event union. |
-| **C2 — "when tomorrow" anchor** | ✅ **built in code** (Adi "Start C2" 2026-12-01); **migration NOT applied** | (this commit) | tsc + i18n 5/5 green; scan SQL dry-run OK on prod | `ChildAccessStep` quiet skippable chip row (morning/afternoon/evening, evergreen keys, draft labels) → writes `profiles.day1_reminder_window`; migration `069` adds the column + `scan_day1_routine_reminder` now anchors to the window (NULL = earliest-task default, backward-compatible). Times set by Adi: **08:00 / 17:00 / 20:00**. Chip labels now evergreen (Morning / Afternoon / Evening). **Migration still NOT applied (live cron) — awaiting Adi's go to apply.** |
+| **C2 — "when tomorrow" anchor** | ✅ **built in code** (Adi "Start C2" 2026-12-01); **migration NOT applied** | (this commit) | tsc + i18n 5/5 green; scan SQL dry-run OK on prod | `ChildAccessStep` quiet skippable chip row (morning/afternoon/evening, evergreen keys, draft labels) → writes `profiles.day1_reminder_window`; migration `069` adds the column + `scan_day1_routine_reminder` now anchors to the window (NULL = earliest-task default, backward-compatible). Times set by Adi: **08:00 / 17:00 / 20:00**. Chip labels evergreen (Morning / Afternoon / Evening). **Migration `069` APPLIED to prod 2026-12-01** (col `text` + CHECK present, scan runs clean = 0 inserts, `*/30` cron still scheduled). Inert until the client ships + a parent sets a window. |
 
 ## C1b — what shipped
 Building C1a revealed that tapping a **system push** routed nowhere (only the in-app bell feed consumed `resolveRouteAction` — IN-2026-12-01-01, REVIEW F6). Adi approved building the bridge ("Build C1b", 2026-12-01). What's now wired:
@@ -27,9 +27,10 @@ Runtime reach still depends on #524 merged + its P1 token ask live (SPEC §7). T
 
 ## Open for Adi (SPEC §8 + this session)
 1. **C1b built** → needs a **Hat-4 Android device check**: send/trigger a `day1_routine_reminder` push, tap it from the tray (and from a cold kill), confirm it lands in View-as-Child on the right child. (Rule 12 — code is jest+tsc only.) Web parity likewise: see IN-2026-12-01-02 manual steps.
-2. **C2 built in code; migration `069` NOT applied.** From you:
-   - Clock times set: **08:00 / 17:00 / 20:00** (Adi, 2026-12-01). **On your go, CC applies `069` (adds the column + updates the live scan cron).**
-   - Chip labels now evergreen draft (Morning / Afternoon / Evening); final via humanizer + Gemini.
+2. **C2 built + migration `069` APPLIED to prod (2026-12-01, verified healthy).**
+   - Clock times live: **08:00 / 17:00 / 20:00**. Inert until the client ships (no family has a window set yet).
+   - Chip labels evergreen draft (Morning / Afternoon / Evening); final via humanizer + Gemini.
+   - Ships to users with the next client build/OTA (your PR).
 3. Confirm sequencing after #524.
 4. Copy direction (final via humanizer + Gemini).
 
