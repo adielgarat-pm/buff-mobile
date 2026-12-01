@@ -7,6 +7,10 @@
  *
  * The chain under test end-to-end: push data → resolveRouteAction → NavInstruction.
  */
+// core transitively imports onboardingFunnel → the supabase client; stub it so
+// this pure-routing suite doesn't spin up a real client.
+jest.mock('../onboardingFunnel', () => ({ logOnboardingEvent: jest.fn() }));
+
 import { resolveRouteAction } from '../notificationRouter';
 import { routeActionToNavigation } from '../notificationResponseBridgeCore';
 

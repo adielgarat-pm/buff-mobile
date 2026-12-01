@@ -13,6 +13,7 @@
  */
 import { resolveRouteAction, type PushNotificationData, type RouteAction } from './notificationRouter';
 import { navigationRef, currentRootRouteName } from '../navigation/navigationRef';
+import { logOnboardingEvent } from './onboardingFunnel';
 
 /**
  * A resolved navigation instruction — the pure translation of a RouteAction into
@@ -85,6 +86,15 @@ const PENDING_TTL_MS = 10_000;
 
 let pending: NavInstruction | null = null;
 let pendingSince = 0;
+// C3: the measurement event to fire IF/when the pending instruction actually
+// dispatches (set only for a day1_routine_reminder handoff; null otherwise).
+let pendingEvent: { familyId?: string; childId?: string } | null = null;
+
+/** Clear the pending instruction + its deferred event together. */
+function clearPending(): void {
+  pending = null;
+  pendingEvent = null;
+}
 
 /**
  * Attempt to dispatch the pending instruction. Returns true when it was
@@ -96,13 +106,13 @@ export function flush(): boolean {
 
   // Expired → drop it; the app stays where it opened (never worse than today).
   if (Date.now() - pendingSince > PENDING_TTL_MS) {
-    pending = null;
+    clearPending();
     return true;
   }
 
   const instr = pending;
   if (instr.op === 'none') {
-    pending = null;
+    clearPending();
     return true;
   }
 
@@ -124,7 +134,18 @@ export function flush(): boolean {
   } catch (err) {
     if (__DEV__) console.warn('[notificationResponseBridge] dispatch failed:', err);
   }
-  pending = null;
+  // C3: the deep-link actually landed — fire the handoff event now (not at tap
+  // time: a dropped/expired action never reaches here, so the event means
+  // "preview entered", per SPEC). Fire-and-forget; never blocks navigation.
+  if (pendingEvent) {
+    void logOnboardingEvent({
+      familyId: pendingEvent.familyId,
+      eventType: 'handoff_deeplink_opened',
+      childId: pendingEvent.childId,
+      source: 'day1_routine_reminder',
+    });
+  }
+  clearPending();
   return true;
 }
 
@@ -136,6 +157,11 @@ export function handleData(data: PushNotificationData | undefined): void {
   if (instr.op === 'none') return; // nothing to route — leave the app where it is
   pending = instr;
   pendingSince = Date.now();
+  // Only the day1 routine reminder is a measured handoff (C3). Other types route
+  // but aren't part of this funnel.
+  pendingEvent = data.type === 'day1_routine_reminder'
+    ? { familyId: data.family_id, childId: data.child_id }
+    : null;
   flush();
 }
 
@@ -152,6 +178,6 @@ export function startNavFlushWatcher(): () => void {
 
 /** Test-only reset of module state. */
 export function __resetBridgeForTests(): void {
-  pending = null;
+  clearPending();
   pendingSince = 0;
 }

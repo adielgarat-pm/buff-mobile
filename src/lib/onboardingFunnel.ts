@@ -111,7 +111,15 @@ export type OnboardingEventType =
   // pkg/day1-reachability P0: per-family mirror of the push-registration funnel
   // (pushTelemetry.logPushStep). `source` = PushStep, `variant` = "{role}:{status}".
   // Deduped per step+status per JS session. child_id is always null.
-  | 'push_funnel_step';
+  | 'push_funnel_step'
+  // pkg/next-day-handoff C3: the day1_routine_reminder tap actually landed in
+  // View-as-Child (emitted by notificationResponseBridge when the deep-link
+  // dispatches). A tap leaves no other trace, so it must be an event — same
+  // rationale as insight_viewed. `source` = 'day1_routine_reminder'. Its payoff,
+  // `child_action_after_handoff`, is DERIVED on the admin board (correlate this
+  // event with the child's subsequent non-seed activity — child_first_open /
+  // first_task_complete source='child_authored'); see scripts/next-day-handoff-funnel.sql.
+  | 'handoff_deeplink_opened';
 
 /** UStep6 answer. 'said_no' is reserved for the P2 coached handoff. */
 export type PresenceAnswer = 'together' | 'not_now' | 'said_no';
