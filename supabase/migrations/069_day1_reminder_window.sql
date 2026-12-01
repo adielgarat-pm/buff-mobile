@@ -12,11 +12,11 @@
 -- season into the data:
 --   morning | afternoon | evening | NULL (skip)
 --
--- SEND-WINDOW CLOCK TIMES — DRAFT DEFAULTS, Adi's product call (SPEC §8.3).
+-- SEND-WINDOW CLOCK TIMES — set by Adi 2026-12-01 (SPEC §8.3).
 -- Aligned to :00 / :30 so the */30 cron actually lands inside the 30-min slot:
---   morning   → 07:30
---   afternoon → 16:00
---   evening   → 18:30
+--   morning   → 08:00
+--   afternoon → 17:00  (after school)
+--   evening   → 20:00  (evening — pairs with an "Evening" label, not "before dinner")
 -- Change these three literals to retune; nothing else depends on them.
 --
 -- EXISTING-USER IMPACT: additive + backward-compatible.
@@ -72,9 +72,9 @@ BEGIN
       -- C2: the parent-chosen window wins; NULL falls back to earliest task time.
       COALESCE(
         CASE c.day1_reminder_window
-          WHEN 'morning'   THEN TIME '07:30'
-          WHEN 'afternoon' THEN TIME '16:00'
-          WHEN 'evening'   THEN TIME '18:30'
+          WHEN 'morning'   THEN TIME '08:00'
+          WHEN 'afternoon' THEN TIME '17:00'
+          WHEN 'evening'   THEN TIME '20:00'
           ELSE NULL
         END,
         (SELECT NULLIF(t."time", '')::time
