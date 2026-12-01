@@ -14,6 +14,15 @@
 
 ## Implementation Notes
 
+### IN-2026-12-01-01: 🚩 Tapping a system-tray push does NOT navigate anywhere — there is no response listener
+
+- **תאריך:** 2026-12-01
+- **מקור:** CC — pkg/next-day-handoff C1, inspecting how the day-1 routine reminder (#524) lands.
+- **תיאור:** `notificationRouter.resolveRouteAction` maps a notification type → a nav action, but its ONLY consumer is `NotificationFeedScreen.onRowPress` (the in-app bell feed). There is **no `addNotificationResponseReceivedListener` / `useLastNotificationResponse` / `getLastNotificationResponseAsync` anywhere in `src`** (grep-verified). `notificationHandler.ts`'s header claims "listener registration (tap responses)" but the file only sets `setNotificationHandler` (foreground) + the Android channel. So tapping a **system push** from the tray/cold-start opens the app to the default route (parent dashboard) — it never routes by type. Every push type that "should deep-link on tap" silently doesn't; only the in-app bell row does.
+- **השפעה:** Resizes pkg/next-day-handoff C1. The in-app half (bell-row tap → View-as-Child) is a pure, OTA-able resolver change (**built**: `child_preview` action + `day1_routine_reminder` case + feed dispatch, migration-free, jest+tsc green). But the **primary** next-day value — the parent taps the actual push and lands in View-as-Child — needs a NEW app-wide push-response→navigation bridge (expo-notifications response listener + `navigationRef` dispatch + cold-start `getLastNotificationResponseAsync` + a hydration gate so preview entry waits for `profile`+`children`). That is cross-cutting (affects ALL notification types), native-sensitive (Rule 12 → needs Android device evidence), and was NOT in the original "low/OTA" C1 estimate. Flagged, not built, pending Adi: build it as C1b with Hat-4 verification, or hold.
+- **סטטוס:** `open` (C1 in-app core built on `pkg/next-day-handoff`; C1b tray-bridge awaiting Adi go).
+- **קשור ל:** `src/lib/notificationRouter.ts`, `src/lib/notificationHandler.ts`, `src/screens/parent/NotificationFeedScreen.tsx`, `docs/sessions/next-day-handoff/`, #524
+
 ### IN-2026-10-21-02: `waitFor(() => expect(el).toBeNull())` can time out by itself — the failure message is the slow part
 
 - **תאריך:** 2026-10-21

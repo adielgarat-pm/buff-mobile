@@ -88,6 +88,15 @@ export default function NotificationFeedScreen() {
         case 'parent_dashboard':
           navigation.navigate('ParentApp', { screen: 'ParentDashboard' });
           break;
+        case 'child_preview':
+          // pkg/next-day-handoff C1 — land in View-as-Child on this child's
+          // routine. previewChildId is consumed by ParentDashboardScreen's
+          // effect (~L591) → enterChildPreview, the same seam UStep8 uses.
+          navigation.navigate('ParentApp', {
+            screen: 'ParentDashboard',
+            params: { previewChildId: action.childId },
+          });
+          break;
         case 'noop':
         default:
           navigation.goBack();
