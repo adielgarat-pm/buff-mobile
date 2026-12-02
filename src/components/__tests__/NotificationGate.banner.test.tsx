@@ -15,6 +15,10 @@ jest.mock('../../hooks/usePushRegistration', () => ({ usePushRegistration: () =>
 jest.mock('../../hooks/usePushPromptDismiss', () => ({ usePushPromptDismiss: () => ({ isDismissed: true, markDismissed: jest.fn(), loading: false }) }));
 jest.mock('../../hooks/useKidLocalNotifications', () => ({ useKidLocalNotifications: () => undefined }));
 jest.mock('../../lib/notificationHandler', () => ({ setupNotifications: () => Promise.resolve() }));
+// Bridge init is irrelevant to the banner; mock it so NotificationGate's import
+// chain (bridge → core → onboardingFunnel → supabase client) doesn't load the
+// real client and throw at module eval in jest.
+jest.mock('../../lib/notificationResponseBridge', () => ({ initNotificationResponseBridge: () => () => {} }));
 jest.mock('../../lib/pushTelemetry', () => ({ logPushStep: jest.fn() }));
 jest.mock('../../screens/onboarding/PushPermissionPrePrompt', () => ({ PushPermissionPrePrompt: () => null }));
 
