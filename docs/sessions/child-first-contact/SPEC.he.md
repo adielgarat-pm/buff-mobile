@@ -18,6 +18,17 @@
 
 ---
 
+## 0.5 Capability Check (יכולות וצווארי-בקבוק)
+
+| # | מה | כאן |
+|---|---|---|
+| 1 | **מה CC עושה** | כותב את כל הקוד (רכיבי RN, פונקציית הדירוג, ה-gate, אירועים), migrations אם יש (אין כאן), git ops, Hat-1 (jest/tsc/i18n) + Hat-3 (emulator adb). |
+| 2 | **מה Adi חייבת** | `approved, proceed` per chunk; Hat-4 הרצה חיה מאחורי auth (child first-open → רגע) באנדרואיד + ווב; אישור קופי סופי; merge ל-PR. |
+| 3 | **צוואר הבקבוק** | first contact מאחורי auth — web preview / emulator לא מגיעים ל-session ילד אמיתי במלואו, אז קצה-לקצה חי ב-Hat-4 (Adi). קופי תלוי humanizer + Gemini + Adi. |
+| 4 | **תלויות / deps** | אין deps חדשים. אין schema. reuse ל-`pickFirstMission`, `band`, `NextTaskCard`, `BuddyNameModal`, `child_first_open`, AsyncStorage. חדש: `rankMissionsByProximity`, `FirstContactGate`, `useFirstContactSeen`. |
+
+---
+
 ## 1. הבעיה
 
 next-day-handoff (P1, עלה) כבר *מביא* את הילד למסך הראשון. אבל מה שהוא פוגש שם זו ההגדרה הגמורה של ההורה — ההורה בחר מטרה, אתגרים, מוטיבטורים, פרס, skin ושם buddy. הילד **לא בוחר כלום** ברגע שבו נוצרת הבעלות. מול הנתונים (IDEAS §28): הסימן למשפחות שנדלקות הוא **פעולת-ילד ראשונה תוך ~48 שעות** (`project_kid_own_login_ignition`). הרגע הראשון היום לא נותן לילד שום דבר *לעשות*.

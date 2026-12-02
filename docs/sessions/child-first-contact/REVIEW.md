@@ -105,3 +105,57 @@
 הכלל: **"הכי טוב עם הורה, עובד גם בלי."** הרגע הראשון מעוצב כ-handoff בעזרת הורה (שורת coaching רכה פונה-להורה, רעיון F, + הילד הוא זה שבוחר), אבל **לעולם לא חוסם** — ילד לבד משלים אותו בלי להיתקע. האוונרשיפ גדל לאורך ה-sessions. זה בדיוק ה-fading-scaffold של Pillar 3, מיושם נכון — ומתלכד עם המסגור של Adi, עם מודל ה"כלי-המשפחתי", ועם הדאגה האמיתית של ההורה-ADHD (אל תחייבו אותי, אבל ראשון-בעזרתי זה טוב).
 
 **מה שזה משנה בספק:** §P-ADHD-2 יורד מ"מתח פתוח" ל**פתור**. §2 מקבל שורת coaching רכה פונה-להורה ברגע הראשון (רעיון F נכנס פנימה, לא נדחה). בלי presence-gate חדש. רעיון F עובר מ"אולי" ל**חלק מ-C1**.
+
+---
+
+## 7. ריוויו תכנון-מימוש ל-C1 (2026-12-02)
+
+*ארבעה ריוויוז על C1 ספציפית (FirstContactGate + coaching line + בחירה-עם-עוגן + focus יחיד), אחרי עיגון בקוד האמיתי: `ChildTabs.tsx`, `pickFirstMission.ts`, `firstWinTelemetry.ts`.*
+
+### 🧩 פרודקט — **GO-WITH-CHANGES**
+- **C1-P-1 — הבחירה היא הגיבור.** C1 אורז 3 דברים (coaching-line, בחירה, focus יחיד). לשמור היררכיה: הבחירה במרכז, ה-coaching-line משני וניתן-לסגירה, ה-focus-יחיד הוא ה*תוצאה* של הבחירה. לא שלושה אלמנטים שווי-משקל.
+- **C1-P-2 — ברירת-המחדל = מה שקורה היום.** המשימה המסומנת-מראש חייבת להיות בדיוק מה ש-`pickFirstMission` היה מציף ממילא (הקרוב-עכשיו), כך שדילוג = התנהגות היום בלי רגרסיה. רציפות, לא הפתעה.
+- פסק: GO, בתנאי שהבחירה נשארת הגיבור.
+
+### 🔍 בדיקות (QA) — **GO-WITH-CHANGES**
+- **C1-Q-1 (must) — `pickFirstMission` מחזיר *אחד*, לא רשימה** (`pickFirstMission.ts:50` — `T | null`). לבחירה-עם-2-אפשרויות צריך דירוג top-N לפי מרחק-מעכשיו. חובה פונקציה חדשה (`rankMissionsByProximity`) או חשיפת הדירוג — ברירת-מחדל = rank[0], אפשרויות-החלפה = rank[1..2]. **זה לא קיים היום.**
+- **C1-Q-2 (must) — מטריצת degrade:** 0 משימות (דלג על הבחירה בחן), משימה 1 (הצג בלי "בחר"), 1-timed + השאר בלי-time (ברירת-מחדל=ה-timed; אפשרויות?), כולן בלי-time (`pickFirstMission` מחזיר את הראשון; דירוג לפי מרחק = הכל Infinity → הראשון יציב). להגדיר התנהגות לכל תא.
+- **C1-Q-3 (must — Rule 11 Reachability) — לבדוק את *כל* המסע.** `WORKFLOW.md` כלל 11: פיצ'ר מופעל-משתמש לא "בוצע" עד שהמסע מקצה-לקצה נבדק בלי קיצורי-דרך. כאן: **day-1 push → tap → reset ל-View-as-Child → ChildTabs עולה → child_first_open → FirstContactGate מציג את הרגע.** בדיקה שמתחילה באמצע (ניווט ישיר ל-dashboard) מאמתת מנוע, לא פיצ'ר. זה מחבר את C1 ל-next-day-handoff.
+- **C1-Q-4 — mark-on-shown חסין-כשל.** לסמן בזיכרון מיידית + לפרסיסט async; אם ה-AsyncStorage write נכשל, לא לחסום שוב ב-session הזה.
+- **C1-Q-5 — לא לירות בהורה.** ב-`ChildTabs` `openedChildId` הוא null כשזה הורה שאינו ב-preview (`ChildTabs.tsx:65-67`) — ה-gate חייב לכבד את זה: null → אין רגע. בדיקה מפורשת.
+- פסק: GO-WITH-CHANGES; Q-1/Q-2/Q-3 must-fix.
+
+### 🏛️ ארכיטקטורה — **GO-WITH-CHANGES**
+- **C1-A-1 (ממצא מפתח) — למקם את `FirstContactGate` ב-`ChildTabs`, לא ב-dashboard.** `ChildTabs.tsx` הוא השורש היחיד של אפליקציית-הילד לשתי הכניסות (own-login + View-as-Child), וכבר מחזיק את *כל* מה שה-gate צריך: `isChildPreview`, `previewChildId`, `profile`, `familyId`, `band`, ו-`openedChildId` — ושם בדיוק נורה `logChildFirstOpen` (`:68-74`). זה ה-mount-point הטבעי, מקור-אמת אחד. (מחדד את A-1 של הסבב הראשון.)
+- **C1-A-2 — לחלץ `rankMissionsByProximity(tasks, now): T[]`** לצד `pickFirstMission`, **בשמירת אותה סמנטיקת tie-break** (timeless אחרון, tie → שעה מוקדמת) כדי לא לשבור את UStep6. `pickFirstMission` הופך ל-rank[0].
+- **C1-A-3 — ה-focus-יחיד ephemeral = state מקומי** ב-gate/dashboard, מועבר כלמטה; מתאפס ב-reload; בלי persist. אם בעתיד נרצה שיישאר — עמודה.
+- **C1-A-4 — theme:** ה-overlay חייב לקרוא theme ילד (Mint/Gamer) דרך `ThemeContext`; לוודא ש-`ThemeProvider` עוטף את `ChildTabs` (כנראה כן, ה-dashboard ממותג).
+- פסק: GO-WITH-CHANGES; mount ב-ChildTabs + חילוץ פונקציית הדירוג = תנאים.
+
+### 👨‍👧 הורה לילד ADHD — **GO**
+> "אם זה נפתח והוא רואה *דבר אחד כבר מסומן*, עם ה-buddy, והוא פשוט לוחץ — מושלם. אם זה מכריח אותו לבחור מרשימה ריקה ראשון דבר בבוקר — לא. וזה חייב להיות שתי לחיצות עד הפעולה הראשונה, לא יותר. כל מסך מיותר מאבד אותו. השורה אליי? טוב, רק שתהיה קטנה ואפשר לסגור — אני מכיר את הילד שלי, אל תטיף לי."
+- פסק: GO — בתנאי עוגן + מהירות (≤2 לחיצות לפעולה).
+
+### סינתזת C1
+**GO-WITH-CHANGES.** must-fix לפני כל merge של C1: (1) `rankMissionsByProximity` (כי `pickFirstMission` מחזיר אחד), (2) mount ב-`ChildTabs`, (3) בדיקת Reachability מלאה day1-push→View-as-Child→רגע (כלל 11), (4) מטריצת degrade, (5) mark-on-shown חסין-כשל. אין NO-GO.
+
+---
+
+## 8. ביקורת-תהליך — האם עבודת V2 עומדת באיכות ונתמכת ב-WORKFLOW (2026-12-02)
+
+*בדקתי את מה שהפקתי ל-V2 מול `docs/WORKFLOW.md` (§240 מבנה תיקייה, Sub-mode A/B, כללי הברזל).*
+
+**✅ עומד:**
+- Plan Mode, בלי קוד (כלל 1). ✅
+- לא self-approved — שתי החלטות המפתח עלו ל-Adi, לא נפתרו לבד (כלל 2). ✅
+- Inspect actual code לפני הצעות (כלל 3) — עוגנתי ב-band/pickFirstMission/BuddyNameModal/useWelcomeBack/ChildTabs/firstWinTelemetry. ✅
+- Values Check 9/9 בתוך SPEC (כלל 7 + Sub-mode B). ✅
+- לא דחפתי ל-main; commit ל-branch של החבילה בלבד (כלל 10). ✅
+- פורמט commit (`docs(slug): …`). ✅
+- SPEC_SYNC.md + STATUS.md קיימים. ✅
+
+**❌ פערים (אמיתיים — צריך לתקן):**
+- **PA-1 — חסרים קבצי-תיקייה סטנדרטיים.** `WORKFLOW.md §240-253` דורש `README.md`, `ROADMAP.md`, `TESTS.md`. יצרתי SPEC×2, REVIEW, SPEC_SYNC, STATUS — אבל **לא README, לא ROADMAP, לא TESTS.** (REVIEW.md הוא תוספת לא-סטנדרטית — מותר, אבל לא מחליף את השלושה.)
+- **PA-2 — חסר Capability Check ב-SPEC.** `WORKFLOW.md §196-211, §247` + כלל-ברזל 8: לכל חבילה חייב להיות סעיף "Capabilities & Bottlenecks" (מה CC יעשה / מה Adi חייבת / איפה הצוואר). ה-SPEC v2 שלי לא כולל אותו.
+
+**מסקנה:** עבודת V2 **איכותית ותואמת ברוב כללי-הברזל, אבל לא שלמה מול מבנה-התיקייה של WORKFLOW** — חסרים README/ROADMAP/TESTS ו-Capability Check. תוקן באותו סבב (ראה commit).

@@ -17,6 +17,17 @@
 
 ---
 
+## 0.5 Capability Check (Capabilities & Bottlenecks)
+
+| # | What | Here |
+|---|---|---|
+| 1 | **What CC does** | Writes all code (RN components, the ranking fn, the gate, events), migrations if any (none here), git ops, Hat-1 (jest/tsc/i18n) + Hat-3 (emulator adb) verification. |
+| 2 | **What Adi must do** | Per-chunk `approved, proceed`; Hat-4 live auth-gated run (child first-open → moment) on Android + web; final copy sign-off; merge the PR. |
+| 3 | **Bottleneck** | First contact is auth-gated — web preview / emulator can't reach a real child session fully, so end-to-end lives at Hat-4 (Adi). Copy is gated on humanizer + Gemini + Adi. |
+| 4 | **Dependencies / deps** | No new npm deps. No schema. Reuses `pickFirstMission`, `band`, `NextTaskCard`, `BuddyNameModal`, `child_first_open`, AsyncStorage. New: `rankMissionsByProximity`, `FirstContactGate`, `useFirstContactSeen`. |
+
+---
+
 ## 1. Problem
 
 next-day-handoff (P1, shipped) delivers the child to their first screen; but what they meet is the parent's finished setup — parent chose goal, challenges, motivators, reward, buddy skin and name. The child **chooses nothing** at the moment ownership forms. Against the data (IDEAS §28), the ignition signal is **a child action within ~48h** (`project_kid_own_login_ignition`). First contact today gives the child nothing of their own to *do*.
