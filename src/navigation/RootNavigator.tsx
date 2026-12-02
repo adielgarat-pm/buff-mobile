@@ -227,8 +227,8 @@ export default function RootNavigator() {
 
   return (
     <NavigationContainer
-      ref={navigationRef}
       key={authIdentity ?? 'signed-out'}
+      ref={navigationRef}
       linking={containerLinking}
       onStateChange={onNavStateChange}
     >
