@@ -4,12 +4,12 @@ Pass/fail per chunk. Hat-1 = jest/tsc/i18n (CC). Hat-3 = emulator adb (CC). Hat-
 
 ## C1
 
-### Hat-1 (CC)
-- [ ] `rankMissionsByProximity` unit tests: order by distance-to-now; timeless tasks last; tie → earlier clock; **matches `pickFirstMission` for rank[0]** (no UStep6 regression — run the existing `pickFirstMission.test.ts` too).
-- [ ] Degrade matrix: 0 tasks → no choice, moment still completes/skips; 1 task → shown, no "choose" affordance; 1-timed + rest untimed → default = timed; all-untimed → stable first, no crash.
-- [ ] `useFirstContactSeen(childId)`: per-**childId** key; mark-on-shown; a failed AsyncStorage write does not re-block the same session.
-- [ ] `FirstContactGate`: renders only when `openedChildId != null` (child surface). Parent (role=parent, not preview) → `openedChildId` null → **no moment** rendered.
-- [ ] tsc clean; i18n keys present (en + he); no-raw-alert.
+### Hat-1 (CC) — ✅ all green (2026-12-03)
+- [x] `rankMissionsByProximity` unit tests: order by distance-to-now; timeless tasks last; tie → earlier clock; **matches `pickFirstMission` for rank[0]** (ran the existing `pickFirstMission.test.ts` too — 15/15).
+- [x] Degrade matrix: 0 tasks → no choice, moment still completes/skips; 1 task → shown, no "choose" affordance; 1-timed + rest untimed → default = timed; all-untimed → stable first, no crash. (Covered in both `pickFirstMission.test.ts` and `FirstContactMoment.test.tsx`.)
+- [x] `useFirstContactSeen(childId)`: per-**childId** key; mark-on-shown (does not self-hide); failed read shows once; failed write does not re-block. (7/7)
+- [x] `FirstContactGate`: renders only on a child surface; null childId / seen / loading → no moment, no fetch; zero visible task → no moment and one-shot preserved. (6/6)
+- [x] tsc clean (exit 0); i18n keys present (en + he, parity check green); no-raw-alert clean. Full suite 172 suites / 1418 tests.
 
 ### Hat-3 / Reachability (CC where possible, Rule 11)
 - [ ] **Full first-touch path** (no dev shortcuts): day-1 reminder push → tap → reset into View-as-Child → `ChildTabs` mounts → `child_first_open` → **FirstContactGate shows the moment** on the right child. (Links C1 to next-day-handoff.)
