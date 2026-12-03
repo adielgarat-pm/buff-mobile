@@ -14,6 +14,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useExperienceBand } from '../hooks/useExperienceBand';
 import { logChildFirstOpen } from '../lib/firstWinTelemetry';
 import { confirmExitPreview, isolateName } from '../lib/confirmExitPreview';
+import FirstContactGate from '../components/child/FirstContactGate';
 
 import ChildDashboardScreen from '../screens/child/ChildDashboardScreen';
 import ChildTasksScreen from '../screens/child/ChildTasksScreen';
@@ -65,6 +66,9 @@ export default function ChildTabs() {
   const openedChildId = isChildPreview
     ? previewChildId
     : profile?.role === 'child' ? profile.id : null;
+  const openedChildName = isChildPreview
+    ? previewChildName
+    : profile?.role === 'child' ? (profile.display_name ?? null) : null;
   useEffect(() => {
     logChildFirstOpen({
       familyId,
@@ -139,6 +143,11 @@ export default function ChildTabs() {
         <Tab.Screen name="ChildMyStats"   component={ChildMyStatsScreen} options={myStatsOptions} />
         <Tab.Screen name="ChildSettings"  component={ChildSettingsScreen} />
       </Tab.Navigator>
+
+      {/* First-contact co-design moment (pkg/child-first-contact C1): one-time
+          overlay over the child app root. Self-gating — renders nothing (and
+          fetches nothing) once seen or on a non-child surface. */}
+      <FirstContactGate childId={openedChildId} childName={openedChildName} band={band} />
     </View>
   );
 }

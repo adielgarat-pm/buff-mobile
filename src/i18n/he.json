@@ -2338,5 +2338,9 @@
   "concierge.onboardingCta": "לקביעת שיחה עם עדי ←",
   "errorBoundary.title": "משהו נתקע אצלנו",
   "errorBoundary.body": "זה לא בגלל משהו שעשיתם. בואו נתחיל מחדש.",
-  "errorBoundary.cta": "ננסה שוב"
+  "errorBoundary.cta": "ננסה שוב",
+  "firstContact.coachingLine": "תנו ל{{name}} לבחור את הראשון — אתם ממש כאן, לידם.",
+  "firstContact.choiceHeader.junior": "הבחירה שלך.",
+  "firstContact.choiceHeader.teen": "ההחלטה שלך.",
+  "firstContact.swap": "או את זה"
 }
