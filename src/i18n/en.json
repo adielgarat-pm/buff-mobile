@@ -2338,5 +2338,9 @@
   "concierge.onboardingCta": "Book a call with Adi →",
   "errorBoundary.title": "Something got stuck on our side",
   "errorBoundary.body": "It's not anything you did. Let's start again.",
-  "errorBoundary.cta": "Try again"
+  "errorBoundary.cta": "Try again",
+  "firstContact.coachingLine": "Let {{name}} take this first one — you can sit right there with them.",
+  "firstContact.choiceHeader.junior": "Your pick.",
+  "firstContact.choiceHeader.teen": "Your call.",
+  "firstContact.swap": "Or this one"
 }
