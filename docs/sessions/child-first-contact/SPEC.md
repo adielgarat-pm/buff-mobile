@@ -3,7 +3,8 @@
 > **Mode:** Plan Mode — design only. No code/schema/deps until `approved, proceed`.
 > **v2 (2026-12-02):** folds in the GO-WITH-CHANGES from the 4-discipline review (`REVIEW.md`, incl. round 2). Two key decisions resolved (§7).
 > **Canonical** on conflict (Hebrew review copy: `SPEC.he.md`, also v2). **Source:** `docs/sessions/child-onboarding-ideas/IDEAS.md` P2, after next-day-handoff (P1) shipped (#526/#528). **Author:** CC.
-> **All copy is draft** — pending humanizer + Gemini + Adi.
+> **Copy direction approved** (Gemini-checked + Adi, 2026-12-03 — see §7.1); exact final strings may be tuned at implementation.
+> **Build approved** (Adi, 2026-12-03): C1 is a self-contained feature (no deps, no schema, reuse-only) → chunk-by-chunk build underway.
 
 ---
 
@@ -96,15 +97,26 @@ Order: **C1 → C3 → C2**.
 
 ## 7. Decisions
 
-**Resolved (post-review):**
+**All resolved (Adi, 2026-12-03):**
 1. ✅ **Flag storage = AsyncStorage** for v1 (per-childId, no migration, covers 65%); cross-device gap logged; column only if data demands.
 2. ✅ **Anchored choice with visible consequence** (ephemeral) — not presentation-only-empty, no DB write.
 3. ✅ **"Best with parent, works without"** — soft coaching line, no presence-gate, child-alone never stuck.
+4. ✅ **Teens:** start choice + single-focus framing, **no buddy moment** (buddy stays junior-only ~6–11). A waving/naming character reads childish to a teen; teens get autonomy, not emotional presence from a pet.
+5. ✅ **Scope:** Idea D (child-authored reward) and Idea C (skin picker at first contact) stay **out** — each a future package of its own. Keeps C1 small and shippable.
+6. ✅ **Copy direction** set below (Gemini-checked + Adi-approved; final string polish at implementation).
 
-**Open (minor):**
-4. **Teens:** start choice + single-focus, no buddy moment — confirm.
-5. **Scope:** Idea D and Idea C stay out — agreed?
-6. **Copy:** start prompt + buddy suggestions + coaching line (draft → humanizer + Gemini).
+### 7.1 Approved copy direction
+
+| Item | String | Notes |
+|---|---|---|
+| Parent coaching line (once, dismissible) | `Let {name} take this first one — you can sit right there with them.` | Ours — keeps the **parent present** (family-tool pillar), not a hand-off-and-leave. |
+| Choice header — junior (~6–11) | `Your pick.` | No "more coming" weight. |
+| Choice header — teen (~12–18) | `Your call.` | Autonomy, zero adult-agenda. |
+| Swap affordance | `Or this one` | Casual, confident. |
+| Buddy greeting — junior only | `Hey! I'm right here with you.` | Body-double presence; no tasks/reward. |
+| Buddy name prompt — junior only | `Got a name for me?` | Playful, tight. |
+
+Strings are the **approved direction**; exact final microcopy may be tuned in code review. en + he i18n keys both required.
 
 ---
 
