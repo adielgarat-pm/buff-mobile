@@ -48,6 +48,28 @@ async function dismissChildSheets(c) {
   }
 }
 
+/**
+ * UStep8 Complete opens the parent_routine push pre-prompt (a Modal) via
+ * OnboardingRoutinePushAsk whenever the OS notification state is undecided. On a
+ * real new-browser run that is the normal case, and the parent dismisses it
+ * before touching the invite panel — so the suite does the same. Tap "Not now"
+ * if the modal is up; a no-op when it is not (e.g. permission already resolved).
+ */
+async function dismissPushPrePrompt(c) {
+  // visible=true: "לא עכשיו" ("not now") is a generic phrase the HE bundle reuses
+  // elsewhere, so an exact-text match resolves to >1 node and the first can be an
+  // off-screen one; pin the on-screen pre-prompt button. (EN "Not now" is unique.)
+  const dismiss = c.page.getByText(c.lang === 'he' ? 'לא עכשיו' : 'Not now', { exact: true }).locator('visible=true');
+  for (let i = 0; i < 6; i++) {
+    if (await dismiss.first().isVisible().catch(() => false)) {
+      await dismiss.first().click().catch(() => {});
+      await dismiss.first().waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+      return;
+    }
+    await c.page.waitForTimeout(300); // the ask fires a tick after save completes
+  }
+}
+
 async function gate(c, label, fn) {
   const ok = await c.check(label, fn);
   if (!ok) throw new Error(`gate failed: ${label}`);
@@ -168,6 +190,16 @@ export async function walkOnboarding(c, { reloadAt = null, broadcastAt = null, a
 
   await gate(c, 'Complete shown', () => c.visible(c.tid('onb8-cta'), 20000));
   await ctaInView(c, 'onb8-cta', 'step8-dashboard');
+  // Complete also fires the fallback push pre-prompt (OnboardingRoutinePushAsk),
+  // a Modal that opens over this screen for anyone whose OS notification state is
+  // still undecided — which a fresh browser is ('default' → the app's 'unknown').
+  // A real parent dismisses it, THEN uses the invite panel; so does the suite.
+  // (We pin Notification.permission='denied' to keep it out, but the ask reads
+  // usePushRegistration's transient initial 'unknown' before that resolves and
+  // shows anyway. Its centred card sat over the tonight "Or send it now" link, so
+  // the tap was swallowed and the panel never left tonight mode — A1/A2/D1/D4/D5,
+  // 2026-12-03.)
+  await dismissPushPrePrompt(c);
   // The invite follows the chosen path; the family code stays as the fallback
   // (Adi's web run 2026-09-26: the screen showed only a code).
   await gate(c, `invite panel for ${access}`, async () => {
