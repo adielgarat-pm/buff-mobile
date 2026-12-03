@@ -132,7 +132,6 @@ export default function FirstContactMoment({
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
                 accessibilityLabel={m.title}
-                accessibilityHint={isSelected ? t('common.close') : undefined}
                 style={[
                   styles.card,
                   {
