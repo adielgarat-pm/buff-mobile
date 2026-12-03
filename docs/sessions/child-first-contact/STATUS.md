@@ -8,7 +8,7 @@ Branch `pkg/child-first-contact` (from `origin/main` @ `cd4d9d0`). Adi: "Start P
 |---|---|---|---|---|
 | Design (SPEC v2 + review) | ✅ approved | aabcf0a | n/a | SPEC.md/SPEC.he.md v2 + REVIEW.md (incl. round 2 on decision #2). Values 9/9 by design. |
 | C1 implementation review + process audit | ✅ done | (this commit) | n/a | REVIEW.md §7 (C1: must-fix `rankMissionsByProximity`, mount in ChildTabs, Rule-11 Reachability test, degrade matrix) + §8 process audit. Fixed 2 compliance gaps: added README/ROADMAP/TESTS + Capability Check (§0.5) per WORKFLOW.md §240/§196. |
-| C1 — FirstContactGate + coaching line + anchored choice + single-focus | ✅ code done (Hat-1) | f7b8921 → fdfb1dd | jest 172 suites / 1418 tests; tsc 0 | C1a `rankMissionsByProximity` (pickFirstMission delegates) · C1b `useFirstContactSeen` per-childId · C1c i18n §7.1 (en+he) · C1d `FirstContactMoment` overlay · C1e `FirstContactGate` + ChildTabs wiring. Parity by construction (no native import). Hat-4 (Adi): live auth-gated run on Android + web. |
+| C1 — FirstContactGate + coaching line + anchored choice + single-focus | ✅ done (Hat-1 + Hat-4 sign-off) | f7b8921 → fdfb1dd | jest 172 suites / 1418 tests; tsc 0 | C1a `rankMissionsByProximity` (pickFirstMission delegates) · C1b `useFirstContactSeen` per-childId · C1c i18n §7.1 (en+he) · C1d `FirstContactMoment` overlay · C1e `FirstContactGate` + ChildTabs wiring. Parity by construction (no native import). **Hat-4 approved by Adi 2026-12-03 (sign-off; live device run waived).** |
 | C3 — co-design measurement | ⬜ not started | — | — | S. start_choice_* + buddy_* events; funnel SQL. |
 | C2 — age-gated buddy moment | ⬜ not started | — | — | S–M. BuddyNameModal reuse, junior-only. |
 

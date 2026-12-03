@@ -22,10 +22,10 @@ Pass/fail per chunk. Hat-1 = jest/tsc/i18n (CC). Hat-3 = emulator adb (CC). Hat-
 - [ ] RTL (Hebrew): overlay + chips mirror (reuse `ChildAccessStep` `isRTL`).
 
 ### Hat-4 (Adi)
-- [ ] Live auth-gated run on Android + web: real child first-open → moment appears, child taps the chosen task, first organic `first_task_complete` records.
+- [x] **Approved by Adi 2026-12-03 (sign-off).** Accepted on Hat-1 green (1418 tests) + widget review of both themes; separate live device run waived. Note: in v1 the pick is ephemeral — tapping the chosen card closes the moment (it does not auto-start the task); the pick→start wiring is C3.
 
 ### Values re-check (against implemented behavior)
-- [ ] 9/9 still pass — especially P2 skip = empathy (no penalty/sad buddy) and P3 child makes the choice.
+- [x] 9/9 hold (see STATUS.md § "C1 Values re-check", 2026-12-03) — P2 skip = empathy (× closes, nothing lost, no sad state), P3 the child makes the choice.
 
 ## C3
 - [ ] `start_choice_shown/made`, `buddy_intro_shown/named` fire on real paths; deduped sensibly; `child_id`/`familyId` correct.
