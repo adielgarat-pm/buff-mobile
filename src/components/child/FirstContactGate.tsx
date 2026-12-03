@@ -22,6 +22,12 @@ import { useFirstContactSeen } from '../../hooks/useFirstContactSeen';
 import { isWeekendToday } from '../../utils/schoolDay';
 import { isTaskVisibleToday } from '../../utils/taskSchedule';
 import { rankMissionsByProximity } from '../../screens/onboarding/unified/pickFirstMission';
+import type { ChildSurfaceSource } from '../../lib/firstWinTelemetry';
+import {
+  logStartChoiceShown,
+  logStartChoiceMade,
+  rankVariant,
+} from '../../lib/firstContactTelemetry';
 import FirstContactMoment, {
   type FirstContactMission,
   type FirstContactPalette,
@@ -34,9 +40,13 @@ interface Props {
   childId: string | null;
   childName: string | null;
   band: 'junior' | 'teen';
+  /** RLS scope for the co-design events; the moment still renders without it. */
+  familyId: string | null;
+  /** Which child surface this is — mirrors child_first_open's source (C3). */
+  source: ChildSurfaceSource;
 }
 
-export default function FirstContactGate({ childId, childName, band }: Props) {
+export default function FirstContactGate({ childId, childName, band, familyId, source }: Props) {
   const { seen, loading, markSeen } = useFirstContactSeen(childId);
 
   // Gate BEFORE the expensive subtree: no child surface, still loading the flag,
@@ -48,6 +58,8 @@ export default function FirstContactGate({ childId, childName, band }: Props) {
       childId={childId}
       childName={childName}
       band={band}
+      familyId={familyId}
+      source={source}
       markSeen={markSeen}
     />
   );
@@ -57,10 +69,12 @@ interface InnerProps {
   childId: string;
   childName: string | null;
   band: 'junior' | 'teen';
+  familyId: string | null;
+  source: ChildSurfaceSource;
   markSeen: () => Promise<void>;
 }
 
-function FirstContactGateInner({ childId, childName, band, markSeen }: InnerProps) {
+function FirstContactGateInner({ childId, childName, band, familyId, source, markSeen }: InnerProps) {
   const T = useChildTheme();
   const { settings } = useAppSettings();
   const { tasks, loading: tasksLoading } = useChildData(childId);
@@ -83,10 +97,29 @@ function FirstContactGateInner({ childId, childName, band, markSeen }: InnerProp
   const canShow = !dismissed && !tasksLoading && missions.length >= 1;
 
   useEffect(() => {
-    if (canShow) void markSeen(); // mark-on-shown — persists for future launches
-  }, [canShow, markSeen]);
+    if (!canShow) return;
+    void markSeen(); // mark-on-shown — persists for future launches
+    // C3 measurement: the moment actually rendered. Deduped per child/session in
+    // the telemetry module, so an effect re-run is safe.
+    logStartChoiceShown({ familyId, childId, band, source });
+  }, [canShow, markSeen, familyId, childId, band, source]);
 
   if (!canShow) return null;
+
+  // C3: record the child's commit (which rank) or skip, then close. The pick is
+  // still ephemeral in v1 — the event is the only trace it leaves.
+  const commit = (missionId: string) => {
+    logStartChoiceMade({
+      familyId,
+      childId,
+      variant: rankVariant(missions.findIndex((m) => m.id === missionId)),
+    });
+    setDismissed(true);
+  };
+  const skip = () => {
+    logStartChoiceMade({ familyId, childId, variant: 'skipped' });
+    setDismissed(true);
+  };
 
   const palette: FirstContactPalette = {
     backdrop: 'rgba(0,0,0,0.55)',
@@ -111,8 +144,9 @@ function FirstContactGateInner({ childId, childName, band, markSeen }: InnerProp
       // v1: the pick is ephemeral — committing or skipping closes the moment and
       // leaves the child on their dashboard (its own next-task card takes over).
       // Driving the dashboard highlight from the pick is a deferred follow-up.
-      onPick={() => setDismissed(true)}
-      onSkip={() => setDismissed(true)}
+      // Both paths log their C3 event (commit rank / skip) before closing.
+      onPick={commit}
+      onSkip={skip}
     />
   );
 }

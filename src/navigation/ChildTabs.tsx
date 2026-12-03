@@ -146,8 +146,16 @@ export default function ChildTabs() {
 
       {/* First-contact co-design moment (pkg/child-first-contact C1): one-time
           overlay over the child app root. Self-gating — renders nothing (and
-          fetches nothing) once seen or on a non-child surface. */}
-      <FirstContactGate childId={openedChildId} childName={openedChildName} band={band} />
+          fetches nothing) once seen or on a non-child surface. `source` mirrors
+          child_first_open above so the C3 events separate own-device from
+          View-as-Child. */}
+      <FirstContactGate
+        childId={openedChildId}
+        childName={openedChildName}
+        band={band}
+        familyId={familyId}
+        source={isChildPreview ? 'view_as_child' : 'child_device'}
+      />
     </View>
   );
 }

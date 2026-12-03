@@ -4,11 +4,25 @@
  * one visible incomplete task; marks seen exactly when it shows; fetches nothing
  * once seen / on a non-child surface.
  */
-import { render, waitFor } from '@testing-library/react-native';
+import { render, waitFor, fireEvent } from '@testing-library/react-native';
 import FirstContactGate from '../FirstContactGate';
+import {
+  logStartChoiceShown,
+  logStartChoiceMade,
+} from '../../../lib/firstContactTelemetry';
 import type { Task } from '../../../types/task';
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+
+// Spy on the C3 events. rankVariant is reimplemented inline (a pure 3-branch map)
+// rather than requireActual'd — the real module imports onboardingFunnel → the
+// supabase client, which can't construct under jsdom/Node (WS). The real
+// rankVariant is covered in firstContactTelemetry.test.ts.
+jest.mock('../../../lib/firstContactTelemetry', () => ({
+  logStartChoiceShown: jest.fn(),
+  logStartChoiceMade: jest.fn(),
+  rankVariant: (i: number) => (i <= 0 ? 'rank_0' : i === 1 ? 'rank_1' : 'rank_2'),
+}));
 
 const mockSeenState = { seen: false, loading: false, markSeen: jest.fn().mockResolvedValue(undefined) };
 jest.mock('../../../hooks/useFirstContactSeen', () => ({
@@ -45,12 +59,20 @@ const task = (id: string, completed = false): Task => ({
 
 function renderGate(props: Partial<React.ComponentProps<typeof FirstContactGate>> = {}) {
   return render(
-    <FirstContactGate childId="child-1" childName="Dana" band="junior" {...props} />,
+    <FirstContactGate
+      childId="child-1"
+      childName="Dana"
+      band="junior"
+      familyId="fam-1"
+      source="view_as_child"
+      {...props}
+    />,
   );
 }
 
 describe('FirstContactGate', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     mockSeenState.seen = false;
     mockSeenState.loading = false;
     mockSeenState.markSeen = jest.fn().mockResolvedValue(undefined);
@@ -95,5 +117,55 @@ describe('FirstContactGate', () => {
     const { queryByTestId } = renderGate();
     expect(queryByTestId('first-contact-moment')).toBeNull();
     expect(mockSeenState.markSeen).not.toHaveBeenCalled();
+  });
+});
+
+describe('FirstContactGate — C3 co-design telemetry', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSeenState.seen = false;
+    mockSeenState.loading = false;
+    mockSeenState.markSeen = jest.fn().mockResolvedValue(undefined);
+    mockChildDataState.tasks = [task('a'), task('b')]; // same time → stable order a, b
+    mockChildDataState.loading = false;
+  });
+
+  it('logs start_choice_shown once, carrying band + source, when the moment shows', async () => {
+    renderGate();
+    await waitFor(() => expect(logStartChoiceShown).toHaveBeenCalledTimes(1));
+    expect(logStartChoiceShown).toHaveBeenCalledWith({
+      familyId: 'fam-1', childId: 'child-1', band: 'junior', source: 'view_as_child',
+    });
+  });
+
+  it('logs no start_choice_shown when the moment never shows (already seen)', () => {
+    mockSeenState.seen = true;
+    renderGate();
+    expect(logStartChoiceShown).not.toHaveBeenCalled();
+  });
+
+  it('logs rank_0 when the pre-highlighted default is committed', () => {
+    const { getByTestId } = renderGate();
+    fireEvent.press(getByTestId('first-contact-mission-a')); // default is selected → second-less tap commits
+    expect(logStartChoiceMade).toHaveBeenCalledWith({
+      familyId: 'fam-1', childId: 'child-1', variant: 'rank_0',
+    });
+  });
+
+  it('logs the swapped rank when the child picks another card then commits', () => {
+    const { getByTestId } = renderGate();
+    fireEvent.press(getByTestId('first-contact-mission-b')); // move highlight to rank 1
+    fireEvent.press(getByTestId('first-contact-mission-b')); // commit
+    expect(logStartChoiceMade).toHaveBeenCalledWith({
+      familyId: 'fam-1', childId: 'child-1', variant: 'rank_1',
+    });
+  });
+
+  it('logs variant "skipped" when the child dismisses with ×', () => {
+    const { getByTestId } = renderGate();
+    fireEvent.press(getByTestId('first-contact-skip'));
+    expect(logStartChoiceMade).toHaveBeenCalledWith({
+      familyId: 'fam-1', childId: 'child-1', variant: 'skipped',
+    });
   });
 });
