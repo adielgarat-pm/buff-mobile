@@ -29,12 +29,14 @@ import { NotificationRow } from '../../components/parent/NotificationRow';
 import { NotificationEmptyState } from '../../components/parent/NotificationEmptyState';
 import { bucketize, type TimeBucket } from '../../lib/notificationTimeBuckets';
 import { resolveRouteAction } from '../../lib/notificationRouter';
+import { routeActionToNavigation } from '../../lib/notificationResponseBridgeCore';
 import { isVisibleInFeed } from '../../lib/notificationClass';
 import { PARENT_THEME } from '../../theme';
 
 interface NavigationLike {
   goBack: () => void;
   navigate: (route: string, params?: object) => void;
+  reset: (state: { index: number; routes: { name: string; params?: object }[] }) => void;
 }
 
 const BUCKET_LABEL_KEY: Record<TimeBucket, string> = {
@@ -88,15 +90,20 @@ export default function NotificationFeedScreen() {
         case 'parent_dashboard':
           navigation.navigate('ParentApp', { screen: 'ParentDashboard' });
           break;
-        case 'child_preview':
+        case 'child_preview': {
           // pkg/next-day-handoff C1 — land in View-as-Child on this child's
           // routine. previewChildId is consumed by ParentDashboardScreen's
-          // effect (~L591) → enterChildPreview, the same seam UStep8 uses.
-          navigation.navigate('ParentApp', {
-            screen: 'ParentDashboard',
-            params: { previewChildId: action.childId },
-          });
+          // effect → enterChildPreview, the same seam UStep8 uses.
+          // RESET, not navigate (e2e 2026-12-04): entering preview swaps the
+          // root ParentApp screen for ChildApp. A navigate left this modal as
+          // the only route → stuck screen, GO_BACK unhandled. Same instruction
+          // the tray bridge dispatches, so both paths stay identical.
+          const instr = routeActionToNavigation(action);
+          if (instr.op === 'reset') {
+            navigation.reset({ index: 0, routes: [{ name: instr.name, params: instr.params }] });
+          }
           break;
+        }
         case 'noop':
         default:
           navigation.goBack();

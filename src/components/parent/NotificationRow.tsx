@@ -41,6 +41,7 @@ function iconForType(type: string): IconName {
     case 'family_joined':      return 'people-outline';
     case 'child_vibe_shared':  return 'happy-outline';
     case 'child_invite_reminder': return 'mail-outline';
+    case 'day1_routine_reminder': return 'alarm-outline';
     default:                   return 'ellipse-outline';
   }
 }
@@ -78,6 +79,10 @@ function bodyForType(notification: FeedNotification, t: TFn): string {
       return reward === 'home_device'
         ? t('notificationFeed.row.child_invite_reminder_home', { name })
         : t('notificationFeed.row.child_invite_reminder_phone', { name });
+    case 'day1_routine_reminder':
+      // entity_name = first routine task title (065). Mirrors the push copy in
+      // push-notification-fanout; previously fell to default → name only.
+      return t('notificationFeed.row.day1_routine_reminder', { name, task: reward });
     default:
       return name;
   }
