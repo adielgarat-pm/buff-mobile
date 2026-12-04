@@ -27,10 +27,10 @@ Pass/fail per chunk. Hat-1 = jest/tsc/i18n (CC). Hat-3 = emulator adb (CC). Hat-
 ### Values re-check (against implemented behavior)
 - [x] 9/9 hold (see STATUS.md § "C1 Values re-check", 2026-12-03) — P2 skip = empathy (× closes, nothing lost, no sad state), P3 the child makes the choice.
 
-## C3
-- [ ] `start_choice_shown/made`, `buddy_intro_shown/named` fire on real paths; deduped sensibly; `child_id`/`familyId` correct.
-- [ ] `child-first-contact-funnel.sql` dry-runs clean on prod; derives child-action-after-moment within the window; excludes day-0 seed.
-- [ ] No schema change (free-text event type).
+## C3 (co-design measurement — `start_choice_*` only; `buddy_*` is C2)
+- [x] `start_choice_shown` fires on real render (band + surface), `start_choice_made` on commit (rank_0/1/2) and skip; deduped once per child/session (module-level Set, not a ref — gate unmounts on dismiss); `childId`/`familyId` carried; skipped without a family scope. Covered: `firstContactTelemetry.test.ts` (7) + `FirstContactGate.test.tsx` C3 block (5). Hat-1 green (jest 1430, tsc 0).
+- [x] No schema change — both events are free-text `event_type` on `onboarding_events` (confirmed against `logOnboardingEvent`).
+- [ ] **Hat-4 (post-deploy, Adi):** `child-first-contact-funnel.sql` run on prod after OTA — set `<C3 deploy date>` in §2; reads qualitatively (tiny N, observational before/after, v1 pick ephemeral). Payoff = first_task_complete within 48h (North Star), not a new event; §1/§3 anchor the 48h to the moment's shown-time. No prod data until the moment has shipped and shown.
 
 ## C2
 - [ ] Junior band sees buddy intro; teen band never does; `band` deterministic at first render (no teen flash).

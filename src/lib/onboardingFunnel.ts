@@ -119,7 +119,18 @@ export type OnboardingEventType =
   // `child_action_after_handoff`, is DERIVED on the admin board (correlate this
   // event with the child's subsequent non-seed activity — child_first_open /
   // first_task_complete source='child_authored'); see scripts/next-day-handoff-funnel.sql.
-  | 'handoff_deeplink_opened';
+  | 'handoff_deeplink_opened'
+  // pkg/child-first-contact C3: the first-contact co-design moment's own events,
+  // sitting in the activation funnel exactly where it leaks — between
+  // child_first_open and first_task_complete. A render and a commit leave no
+  // other trace, so both must be events (same rationale as insight_viewed). The
+  // payoff is NOT a new event — first_task_complete within 48h (the North Star)
+  // already records it, so the sub-funnel stays comparable. See
+  // src/lib/firstContactTelemetry.ts + scripts/child-first-contact-funnel.sql.
+  /** The moment actually rendered for this child; deduped per child/session. `variant` = band, `source` = child surface (view_as_child | child_device). */
+  | 'start_choice_shown'
+  /** The child committed or dismissed; `variant` = 'rank_0' (kept the nearest-now default) | 'rank_1' | 'rank_2' | 'skipped'. */
+  | 'start_choice_made';
 
 /** UStep6 answer. 'said_no' is reserved for the P2 coached handoff. */
 export type PresenceAnswer = 'together' | 'not_now' | 'said_no';
