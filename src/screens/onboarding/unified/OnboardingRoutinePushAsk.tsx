@@ -52,12 +52,16 @@ interface Props {
  *  side-effects (last_seen bumps) with the app-root NotificationGate. */
 const Ask: React.FC<Omit<Props, 'active'>> = ({ slot, taskName }) => {
   const { profile, familyId } = useAuth() as { profile: { id?: string } | null; familyId: string | null };
-  const { permission, register } = usePushRegistration();
+  const { permission, permissionChecked, register } = usePushRegistration();
   const { markDismissed } = usePushPromptDismiss(profile?.id ?? null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     if (askedThisSession) return;
+    // `permission` is a placeholder 'unknown' until the OS probe resolves.
+    // Acting on it asked parents who had already granted or denied (and the
+    // modal covered the UStep8 invite link — PR #530). Wait for the real state.
+    if (!permissionChecked) return;
     // Only ask when the OS state is genuinely undecided. 'granted'/'denied'/
     // 'unsupported' all mean there is nothing to ask here.
     if (permission !== 'unknown') return;
@@ -69,7 +73,7 @@ const Ask: React.FC<Omit<Props, 'active'>> = ({ slot, taskName }) => {
       source: 'onboarding_ask_shown',
       variant: slot,
     });
-  }, [permission, familyId, slot]);
+  }, [permission, permissionChecked, familyId, slot]);
 
   const handleAccept = async () => {
     setVisible(false);
