@@ -11,7 +11,7 @@ import { setCurrentRoute } from '../../lib/currentRoute';
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0, top: 0, left: 0, right: 0 }) }));
 jest.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ profile: { id: 'p1', role: 'parent' } }) }));
-jest.mock('../../hooks/usePushRegistration', () => ({ usePushRegistration: () => ({ permission: 'denied', register: jest.fn() }) }));
+jest.mock('../../hooks/usePushRegistration', () => ({ usePushRegistration: () => ({ permission: 'denied', permissionChecked: true, register: jest.fn() }) }));
 jest.mock('../../hooks/usePushPromptDismiss', () => ({ usePushPromptDismiss: () => ({ isDismissed: true, markDismissed: jest.fn(), loading: false }) }));
 jest.mock('../../hooks/useKidLocalNotifications', () => ({ useKidLocalNotifications: () => undefined }));
 jest.mock('../../lib/notificationHandler', () => ({ setupNotifications: () => Promise.resolve() }));

@@ -45,7 +45,7 @@ export const NotificationGate: React.FC = () => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { profile } = useAuth();
-  const { permission, register } = usePushRegistration();
+  const { permission, permissionChecked, register } = usePushRegistration();
   // Persistent "don't nag" flag — survives web page reloads (the in-memory
   // useRef it replaced reset on every refresh, re-popping the pre-prompt) and
   // re-asks only after a week. Covers accept-that-failed loops too: an accept
@@ -88,6 +88,10 @@ export const NotificationGate: React.FC = () => {
       setPromptVisible(false);
       return;
     }
+    // Same guard as OnboardingRoutinePushAsk: don't read the placeholder
+    // 'unknown' as "undecided" before the OS probe has run (the 1.2s delay
+    // below only usually hid this race).
+    if (!permissionChecked) return;
     if (permission === 'unknown') {
       // Small delay so the dashboard renders first
       const timer = setTimeout(() => {
@@ -97,7 +101,7 @@ export const NotificationGate: React.FC = () => {
       return () => clearTimeout(timer);
     }
     setPromptVisible(false);
-  }, [profile, permission, promptDismissed, dismissLoading]);
+  }, [profile, permission, permissionChecked, promptDismissed, dismissLoading]);
 
   const handleAccept = async () => {
     setPromptVisible(false);

@@ -8,6 +8,7 @@
 import { render, act } from '@testing-library/react-native';
 
 let mockPermission = 'unknown';
+let mockChecked = true;
 const mockRegister = jest.fn().mockResolvedValue(true);
 const mockMarkDismissed = jest.fn().mockResolvedValue(undefined);
 const mockLogEvent = jest.fn();
@@ -17,7 +18,7 @@ jest.mock('../../../../contexts/AuthContext', () => ({
   useAuth: () => ({ profile: { id: 'p1' }, familyId: 'fam1' }),
 }));
 jest.mock('../../../../hooks/usePushRegistration', () => ({
-  usePushRegistration: () => ({ permission: mockPermission, register: mockRegister }),
+  usePushRegistration: () => ({ permission: mockPermission, permissionChecked: mockChecked, register: mockRegister }),
 }));
 jest.mock('../../../../hooks/usePushPromptDismiss', () => ({
   usePushPromptDismiss: () => ({ isDismissed: false, markDismissed: mockMarkDismissed, loading: false }),
@@ -32,6 +33,7 @@ import { OnboardingRoutinePushAsk, __resetOnboardingPushAskForTests } from '../O
 beforeEach(() => {
   __resetOnboardingPushAskForTests();
   mockPermission = 'unknown';
+  mockChecked = true;
   mockRegister.mockClear();
   mockMarkDismissed.mockClear();
   mockLogEvent.mockClear();
@@ -57,6 +59,36 @@ describe('OnboardingRoutinePushAsk', () => {
     render(<OnboardingRoutinePushAsk slot="primary" active />);
     expect(mockProps).toMatchObject({ visible: false });
     expect(mockLogEvent).not.toHaveBeenCalled();
+  });
+
+  it('does not act on the placeholder "unknown" before the OS probe resolves', () => {
+    mockChecked = false; // permission is still the hook's initial placeholder
+    render(<OnboardingRoutinePushAsk slot="fallback" active />);
+    expect(mockProps).toMatchObject({ visible: false });
+    expect(mockLogEvent).not.toHaveBeenCalled();
+  });
+
+  it.each(['granted', 'denied'])(
+    'a parent who already chose %s never sees it once the probe resolves (regression: PR #530)',
+    (p) => {
+      mockChecked = false;
+      const { rerender } = render(<OnboardingRoutinePushAsk slot="fallback" active />);
+      mockChecked = true;
+      mockPermission = p;
+      rerender(<OnboardingRoutinePushAsk slot="fallback" active />);
+      expect(mockProps).toMatchObject({ visible: false });
+      expect(mockLogEvent).not.toHaveBeenCalled();
+    },
+  );
+
+  it('an undecided parent is asked once the probe confirms "unknown"', () => {
+    mockChecked = false;
+    const { rerender } = render(<OnboardingRoutinePushAsk slot="fallback" active />);
+    expect(mockProps).toMatchObject({ visible: false });
+    mockChecked = true;
+    rerender(<OnboardingRoutinePushAsk slot="fallback" active />);
+    expect(mockProps).toMatchObject({ visible: true, audience: 'parent_routine' });
+    expect(mockLogEvent).toHaveBeenCalledTimes(1);
   });
 
   it('fires exactly one slot per session: primary wins, fallback then no-ops', () => {

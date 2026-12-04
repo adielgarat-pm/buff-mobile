@@ -18,6 +18,10 @@
  *
  * Returns:
  *   permission:    'unknown' | 'granted' | 'denied' | 'unsupported'
+ *   permissionChecked: false until the OS permission has actually been probed.
+ *                  Before that, `permission` is a placeholder 'unknown', so a
+ *                  caller deciding "should I ask?" must wait for this flag —
+ *                  otherwise a parent who already granted/denied gets asked.
  *   tokenStatus:   'idle' | 'registering' | 'registered' | 'error'
  *   register():    async — call after pre-prompt user accepts; triggers
  *                  OS dialog (if not already granted) + registers token
@@ -43,6 +47,8 @@ export type TokenStatus = 'idle' | 'registering' | 'registered' | 'error';
 
 interface UsePushRegistrationResult {
   permission: PermissionState;
+  /** True once the OS permission has been probed; until then `permission` is a placeholder. */
+  permissionChecked: boolean;
   tokenStatus: TokenStatus;
   /** Trigger OS permission dialog + register token. Returns true on success. */
   register: () => Promise<boolean>;
@@ -55,6 +61,7 @@ export function usePushRegistration(): UsePushRegistrationResult {
   const familyId = (profile as { family_id?: string } | null)?.family_id ?? undefined;
 
   const [permission, setPermission] = useState<PermissionState>('unknown');
+  const [permissionChecked, setPermissionChecked] = useState(false);
   const [tokenStatus, setTokenStatus] = useState<TokenStatus>('idle');
 
   // Scope the per-family funnel mirror (pkg/day1-reachability P0). Steps logged
@@ -158,6 +165,8 @@ export function usePushRegistration(): UsePushRegistrationResult {
     let cancelled = false;
     (async () => {
       await refreshPermission();
+      // `permission` now reflects the real OS state (batched with the set above).
+      if (!cancelled) setPermissionChecked(true);
 
       if (Platform.OS === 'web') {
         // On web: silently re-subscribe only if the user has already granted permission.
@@ -226,5 +235,5 @@ export function usePushRegistration(): UsePushRegistrationResult {
     return () => sub.remove();
   }, [profileId]);
 
-  return { permission, tokenStatus, register };
+  return { permission, permissionChecked, tokenStatus, register };
 }
