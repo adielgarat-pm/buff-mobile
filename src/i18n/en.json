@@ -2104,6 +2104,7 @@
   "notificationFeed.row.child_vibe_shared": "{{name}} shared how they feel: {{mood}}",
   "notificationFeed.row.child_invite_reminder_home": "Your family code is ready. Open BUFF together with {{name}}.",
   "notificationFeed.row.child_invite_reminder_phone": "{{name}}'s invite is ready to send.",
+  "notificationFeed.row.day1_routine_reminder": "{{name}}'s routine: it's time for {{task}}. A few minutes together?",
   "anchorRecovery.title": "Everyone needs a fresh start sometimes",
   "anchorRecovery.body.single": "Here's a gentle way to help {{name}} return.",
   "anchorRecovery.body.multi": "Here's a gentle way to help them return.",
