@@ -14,8 +14,9 @@ import {
   TID, t, completeStep1, completeStep2, completeStep3, completeStep4,
 } from './onboarding.helpers';
 
-// Age group → a valid goal/challenge id from OPTIONS_BY_AGE (onboardingData.ts).
-const AGE = '9-11';
+// Birth month+year (YYYY-MM) ~10 years ago → derives to the '9-11' age group,
+// which is what GOAL/EXTRA_CHALLENGE below come from (OPTIONS_BY_AGE, onboardingData.ts).
+const BIRTH = `${new Date().getFullYear() - 10}-06`;
 const GOAL = 'morning_routine';
 const EXTRA_CHALLENGE = 'homework_focus';
 
@@ -25,7 +26,7 @@ test.describe('BUFF onboarding (web)', () => {
   });
 
   test('completes the full flow Step 1 → 8', async ({ page }) => {
-    await completeStep1(page, { childName: 'Gal', age: AGE });
+    await completeStep1(page, { childName: 'Gal', birthMonth: BIRTH });
     await completeStep2(page, GOAL);
     await completeStep3(page, [EXTRA_CHALLENGE]);
     await completeStep4(page, ['gaming', 'social']);
@@ -48,7 +49,7 @@ test.describe('BUFF onboarding (web)', () => {
     // The original bug: after Step 4 → loading → Step 5 the profile INSERT fired a
     // realtime refetch that remounted the NavigationContainer and reset the flow
     // to Welcome/Step 1. Assert we actually land on Step 5 and stay there.
-    await completeStep1(page, { childName: 'Gal', age: AGE });
+    await completeStep1(page, { childName: 'Gal', birthMonth: BIRTH });
     await completeStep2(page, GOAL);
     await completeStep3(page, []);
     await completeStep4(page, ['gaming']);
@@ -62,7 +63,7 @@ test.describe('BUFF onboarding (web)', () => {
   });
 
   test('regression: a mid-flow browser reload offers to resume the same step (Shape A)', async ({ page }) => {
-    await completeStep1(page, { childName: 'Gal', age: AGE });
+    await completeStep1(page, { childName: 'Gal', birthMonth: BIRTH });
     await completeStep2(page, GOAL);
     await completeStep3(page, []);
     // Now on Step 4.
@@ -80,7 +81,7 @@ test.describe('BUFF onboarding (web)', () => {
   });
 
   test('does NOT cap motivator selection (PR #439 removed the 2-pick limit)', async ({ page }) => {
-    await completeStep1(page, { childName: 'Gal', age: AGE });
+    await completeStep1(page, { childName: 'Gal', birthMonth: BIRTH });
     await completeStep2(page, GOAL);
     await completeStep3(page, []);
 

@@ -18,7 +18,7 @@ export const TID = {
   step1Next:       'onb1-next',
   childName:       'onb1-child-name',
   parentName:      'onb1-parent-name',
-  age:   (g: string) => `onb1-age-${g}`,
+  birthMonth:      'onb1-birth-month', // <input type="month"> on web; value "YYYY-MM"
   gender:(v: string) => `onb1-gender-${v}`,
   // Step 2 — goal (single select, auto-advances)
   goal:  (id: string) => `onb2-goal-${id}`,
@@ -63,12 +63,16 @@ export async function startFromWelcome(page: Page) {
   }
 }
 
-/** Step 1 → Step 2. Fills the required fields and advances. */
+/** A birth month+year (YYYY-MM) ~10 years ago → derives to the '9-11' group. */
+export const DEFAULT_BIRTH_MONTH = `${new Date().getFullYear() - 10}-06`;
+
+/** Step 1 → Step 2. Fills the required fields and advances.
+ *  Age group is derived from the required birth month+year (no age pill). */
 export async function completeStep1(page: Page, opts: {
-  childName?: string; age?: string; parentName?: string; gender?: string;
+  childName?: string; birthMonth?: string; parentName?: string; gender?: string;
 } = {}) {
-  const name = opts.childName ?? 'TestKid';
-  const age  = opts.age ?? '9-11';
+  const name  = opts.childName ?? 'TestKid';
+  const birth = opts.birthMonth ?? DEFAULT_BIRTH_MONTH;
   // A fresh parent lands on Welcome first — get past it before Step 1 fields.
   await startFromWelcome(page);
   await expect(t(page, TID.childName)).toBeVisible();
@@ -77,7 +81,7 @@ export async function completeStep1(page: Page, opts: {
     await t(page, TID.parentName).fill(opts.parentName ?? 'Test Parent');
   }
   await t(page, TID.childName).fill(name);
-  await t(page, TID.age(age)).click();
+  await t(page, TID.birthMonth).fill(birth);
   if (opts.gender) await t(page, TID.gender(opts.gender)).click();
   await expect(t(page, TID.step1Next)).toBeEnabled();
   await t(page, TID.step1Next).click();

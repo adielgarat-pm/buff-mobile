@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import LanguagePicker from '../../../components/LanguagePicker';
-import BirthdayField from '../../../components/BirthdayField';
+import BirthMonthField, { BirthMonthYear } from '../../../components/BirthMonthField';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { StackNavigationProp } from '@react-navigation/stack';
 import { useTranslation } from 'react-i18next';
 import type { RootStackParamList } from '../../../navigation/types';
 import OnboardingShell from '../_OnboardingShell';
 import { PARENT_THEME as T } from '../../../theme';
-import type { AgeGroup, Gender } from './onboardingData';
+import type { Gender } from './onboardingData';
+import { ageGroupFromMonthYear, toBirthDateISO } from '../../../lib/ageGroup';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useStepReachedLog } from '../../../hooks/useStepReachedLog';
 import { useRTLStyles } from '../../../contexts/LanguageContext';
@@ -17,17 +18,11 @@ import { supabase } from '../../../integrations/supabase/client';
 type Nav   = StackNavigationProp<RootStackParamList, 'UStep1'>;
 type Route = RouteProp<RootStackParamList, 'UStep1'>;
 
-const AGE_GROUPS: AgeGroup[] = ['6-8', '9-11', '12-14', '15-18'];
 const GENDERS: { value: Gender; labelKey: string }[] = [
   { value: 'boy',   labelKey: 'onboarding.gender.boy'   },
   { value: 'girl',  labelKey: 'onboarding.gender.girl'  },
   { value: 'other', labelKey: 'onboarding.gender.other' },
 ];
-
-/** ISO date string "YYYY-MM-DD" stored in params */
-function toISODate(d: Date): string {
-  return d.toISOString().split('T')[0];
-}
 
 export default function UStep1_ChildProfile() {
   const navigation = useNavigation<Nav>();
@@ -52,17 +47,21 @@ export default function UStep1_ChildProfile() {
 
   const [parentName,      setParentName]     = useState(needsParentName ? '' : existingName);
   const [childName,       setChildName]      = useState(params?.prefillName ?? '');
-  const [ageGroup,        setAgeGroup]       = useState<AgeGroup | null>(null);
   const [gender,          setGender]         = useState<Gender | null>(null);
-  const [birthDate,       setBirthDate]      = useState<Date | null>(null);
+  const [birthMY,         setBirthMY]        = useState<BirthMonthYear | null>(null);
+
+  // Age group is DERIVED from the required birth month+year (no separate pill):
+  // one accurate source of age data, so age-gated features never fall back to
+  // the skin-based age guess.
+  const ageGroup = birthMY ? ageGroupFromMonthYear(birthMY.year, birthMY.month) : null;
 
   const canProceed =
     !!childName.trim() &&
-    !!ageGroup &&
+    !!birthMY &&
     (!needsParentName || !!parentName.trim());
 
   const onNext = async () => {
-    if (!ageGroup) return;
+    if (!birthMY || !ageGroup) return;
 
     // Save parent display_name to Supabase if we collected it
     if (needsParentName && parentName.trim() && user) {
@@ -84,8 +83,8 @@ export default function UStep1_ChildProfile() {
     navigation.navigate('UStep2_Goal', {
       childName: childName.trim(),
       ageGroup,
-      gender:    gender    ?? undefined,
-      birthDate: birthDate ? toISODate(birthDate) : undefined,
+      gender:    gender ?? undefined,
+      birthDate: toBirthDateISO(birthMY.year, birthMY.month), // "YYYY-MM-01" (day is a placeholder)
       existingChildId,
     });
   };
@@ -139,22 +138,6 @@ export default function UStep1_ChildProfile() {
         maxLength={40}
       />
 
-      {/* Age group */}
-      <Text style={[styles.label, isRTL && styles.textRight]}>{t('onboarding.step1.ageLabel')}</Text>
-      <View style={[styles.pillRow, isRTL && styles.rowReverse]}>
-        {AGE_GROUPS.map((ag) => (
-          <TouchableOpacity
-            key={ag}
-            testID={`onb1-age-${ag}`}
-            style={[styles.pill, ageGroup === ag && styles.pillActive]}
-            onPress={() => setAgeGroup(ag)}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.pillText, ageGroup === ag && styles.pillTextActive]}>{ag}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
       {/* Gender (optional) */}
       <Text style={[styles.label, isRTL && styles.textRight]}>{t('onboarding.step1.genderLabel')}</Text>
       <View style={[styles.pillRow, isRTL && styles.rowReverse]}>
@@ -173,14 +156,30 @@ export default function UStep1_ChildProfile() {
         ))}
       </View>
 
-      {/* Birthday (optional) — native picker on iOS/Android, <input type="date"> on web */}
-      <Text style={[styles.label, isRTL && styles.textRight]}>{t('onboarding.step1.birthdayLabel')}</Text>
-      <BirthdayField
-        value={birthDate}
-        onChange={setBirthDate}
-        placeholder={t('onboarding.step1.birthdayPlaceholder')}
+      {/* Birth month + year (required). Month+year only — lowest friction that
+          still gives an accurate age. Required so every onboarded child has
+          reliable age data; age group is derived from it (see above), so there
+          is no separate age pill and no skin-based age guess. Month+year also
+          leaves room for a birthday-month personal touch later.
+          Native: two compact selects; web: <input type="month">. */}
+      <Text style={[styles.label, isRTL && styles.textRight]}>{t('onboarding.step1.birthMonthYearLabel')}</Text>
+      <BirthMonthField
+        testID="onb1-birth-month"
+        value={birthMY}
+        onChange={setBirthMY}
+        monthLabel={t('onboarding.step1.birthMonthPlaceholder')}
+        yearLabel={t('onboarding.step1.birthYearPlaceholder')}
+        placeholder={t('onboarding.step1.birthMonthYearAria')}
         locale={i18n.language}
       />
+      {!birthMY && (
+        <Text
+          testID="onb1-birthday-required"
+          style={[styles.requiredHint, isRTL && styles.textRight]}
+        >
+          {t('onboarding.step1.birthMonthYearRequired')}
+        </Text>
+      )}
 
     </OnboardingShell>
   );
@@ -198,4 +197,5 @@ const styles = StyleSheet.create({
   pillTextActive: { color: '#fff' },
   rowReverse: { flexDirection: 'row-reverse' },
   textRight: { textAlign: 'right' },
+  requiredHint: { color: T.textMuted, fontSize: 12, marginTop: 6, marginBottom: 2 },
 });
