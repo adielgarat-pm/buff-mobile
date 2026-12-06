@@ -121,7 +121,7 @@ export async function walkOnboarding(c, { reloadAt = null, broadcastAt = null, a
   await gate(c, 'Step1 shown', () => c.visible(c.tid('onb1-child-name')));
   if (await c.tid('onb1-parent-name').isVisible().catch(() => false)) await c.tid('onb1-parent-name').fill('Test Parent');
   await c.tid('onb1-child-name').fill('TestKid');
-  await c.tid('onb1-age-9-11').click();
+  await c.tid('onb1-birth-month').fill(`${new Date().getFullYear() - 10}-06`); // → age group '9-11'
   await ctaInView(c, 'onb1-next', 'step1');
   await c.tid('onb1-next').click();
 
@@ -421,7 +421,7 @@ export const flows = {
     await c.tid('welcome-cta').click();
     await gate(c, 'Step1 shown', () => c.visible(c.tid('onb1-child-name')));
     await c.tid('onb1-child-name').fill('TestKid');
-    await c.tid('onb1-age-9-11').click();
+    await c.tid('onb1-birth-month').fill(`${new Date().getFullYear() - 10}-06`); // → age group '9-11'
     await c.tid('onb1-next').click();
     await c.tid('onb2-goal-homework_focus').click();
     await c.tid('onb3-next').click();

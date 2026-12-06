@@ -80,14 +80,19 @@ type_into() {
 }
 
 # ── Flow ────────────────────────────────────────────────────────────────────
-AGE="9-11"; GOAL="morning_routine"; CHALLENGE="homework_focus"
+GOAL="morning_routine"; CHALLENGE="homework_focus"
+BIRTH_YEAR=$(( $(date +%Y) - 10 )); BIRTH_MONTH=6   # → derives age group '9-11'
 
 log "Step 1 — child profile"
 wait_id onb1-child-name || { log "Not on Step 1 — ensure a fresh parent on UStep1"; exit 1; }
 type_into onb1-child-name "Gal"
 # Parent name field only appears when display_name is missing/email-like.
 if [[ -n "$(center_of onb1-parent-name)" ]]; then type_into onb1-parent-name "TestParent"; fi
-tap_id "onb1-age-${AGE}"
+# Birth month + year (required) — two compact selects; age group is derived from it.
+tap_id birth-month-select
+tap_id "birth-month-opt-${BIRTH_MONTH}"
+tap_id birth-year-select
+tap_id "birth-year-opt-${BIRTH_YEAR}"
 tap_id onb1-next
 
 log "Step 2 — goal"

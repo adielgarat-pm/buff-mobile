@@ -19,7 +19,7 @@ import { TID, t, completeStep1, completeStep2, completeStep3 } from './onboardin
 
 const EMAIL = process.env.BUFF_QA_EMAIL ?? `qa.motiv.${Date.now()}@example.com`;
 const PASSWORD = 'Qa!verify123buff';
-const AGE = '9-11';
+const BIRTH = `${new Date().getFullYear() - 10}-06`; // → derives age group '9-11'
 const GOAL = 'morning_routine';
 // Every non-money motivator (money is intentionally excluded from REWARD_PICKS).
 const ALL_MOTIVATORS = ['gaming', 'sports', 'creative', 'social', 'privileges'];
@@ -53,7 +53,7 @@ test('unlimited motivators (no cap) → UStep5 preview saves', async ({ page }) 
   await welcomeCta.click();
   await expect(t(page, TID.childName)).toBeVisible({ timeout: 30_000 });
 
-  await completeStep1(page, { childName: 'ScaleKid', age: AGE });
+  await completeStep1(page, { childName: 'ScaleKid', birthMonth: BIRTH });
   await completeStep2(page, GOAL);
   await completeStep3(page, []);
 

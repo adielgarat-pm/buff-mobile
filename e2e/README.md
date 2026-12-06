@@ -102,7 +102,7 @@ and finishes on Step 8. On failure it screencaps to `e2e/android/fail-*.png`.
 
 ## testID reference
 See `TID` in `e2e/onboarding.helpers.ts`. Conventions:
-`onb-back`, `onb1-child-name`, `onb1-parent-name`, `onb1-age-<group>`,
+`onb-back`, `onb1-child-name`, `onb1-parent-name`, `onb1-birth-month` (web `<input type="month">`; native: `birth-month-select` / `birth-year-select` + `birth-{month,year}-opt-*`),
 `onb1-gender-<value>`, `onb1-next`, `onb2-goal-<id>`, `onb3-challenge-<id>`,
 `onb3-next`, `onb4-motivator-<id>`, `onb4-continue`, `onb5-continue`,
 `onb5-skip`, `onb5-retry`, `onb5-continue-anyway`, `onb7-invite|later|none`,
