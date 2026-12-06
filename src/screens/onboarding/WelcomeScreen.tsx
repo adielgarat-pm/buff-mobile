@@ -9,9 +9,11 @@
  *  5. Timer hint text below button (welcome.timer)
  *
  * RTL: text alignment follows I18nManager.isRTL.
- * Logo SVG wrapped in direction:"ltr" so the B lettermark is never mirrored.
+ * Logo wrapped in direction:"ltr" so the B lettermark is never mirrored.
  *
- * Logo: assets/BUFF_LOGO.png (80×80, resizeMode "contain").
+ * Logo: assets/BUFF_GLYPH.png — transparent B-bolt glyph (no baked-in tile),
+ * set inside a soft lavender "app badge". The old BUFF_LOGO_LAVENDER.png carried
+ * an opaque #EDE8FF square that clashed with the #F4F0FA canvas.
  */
 import { useCallback, useEffect, useRef } from 'react';
 import {
@@ -23,6 +25,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { StackNavigationProp } from '@react-navigation/stack';
 import { useTranslation } from 'react-i18next';
 import { PASTEL_MODE } from '../../theme/modes';
+import { VIOLET_PRIMARY, VIOLET_SOFT, MINT_SUCCESS } from '../../theme/palette';
 import type { RootStackParamList } from '../../navigation/types';
 import { clearOnboardingSnapshot } from '../../navigation/onboardingPersistence';
 import { useRTLStyles } from '../../contexts/LanguageContext';
@@ -42,10 +45,12 @@ const CARD_BG     = PASTEL_MODE.card;       // #FFFFFF
 const CARD_BORDER = PASTEL_MODE.cardBorder; // #E2DAF2
 
 // ── Value card data ────────────────────────────────────────────────────────────
+// Each card carries its own accent rail (leading edge) + tinted icon-chip bg.
+// Accents stay on-brand: violet / mint / soft-violet. Lime is logo-only (§7.7).
 const CARDS = [
-  { emoji: '🎮', titleKey: 'welcome.card1.title', descKey: 'welcome.card1.desc' },
-  { emoji: '🤝', titleKey: 'welcome.card2.title', descKey: 'welcome.card2.desc' },
-  { emoji: '🧠', titleKey: 'welcome.card3.title', descKey: 'welcome.card3.desc' },
+  { emoji: '🎮', titleKey: 'welcome.card1.title', descKey: 'welcome.card1.desc', rail: VIOLET_PRIMARY, chipBg: '#EDE7FC' },
+  { emoji: '🤝', titleKey: 'welcome.card2.title', descKey: 'welcome.card2.desc', rail: MINT_SUCCESS,   chipBg: '#E3F6EC' },
+  { emoji: '🧠', titleKey: 'welcome.card3.title', descKey: 'welcome.card3.desc', rail: VIOLET_SOFT,    chipBg: '#EFEAFB' },
 ] as const;
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -119,11 +124,13 @@ export default function WelcomeScreen() {
               the logo image.
           ─────────────────────────────────────────────────────────────────── */}
           <View style={styles.logoLTRWrap as object}>
-            <Image
-              source={require('../../../assets/BUFF_LOGO_LAVENDER.png')}
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
+            <View style={styles.logoBadge}>
+              <Image
+                source={require('../../../assets/BUFF_GLYPH.png')}
+                style={styles.logoImage}
+                resizeMode="contain"
+              />
+            </View>
             <Text style={styles.logoWordmark}>BUFF</Text>
           </View>
 
@@ -138,8 +145,13 @@ export default function WelcomeScreen() {
           {/* ── 3. Value cards ───────────────────────────────────────────── */}
           <View style={styles.cardsWrap}>
             {CARDS.map((card) => (
-              <View key={card.titleKey} style={[styles.card, { flexDirection: rowDirection }]}>
-                <Text style={styles.cardEmoji}>{card.emoji}</Text>
+              <View
+                key={card.titleKey}
+                style={[styles.card, { flexDirection: rowDirection, borderStartColor: card.rail }]}
+              >
+                <View style={[styles.chip, { backgroundColor: card.chipBg }]}>
+                  <Text style={styles.cardEmoji}>{card.emoji}</Text>
+                </View>
                 <View style={styles.cardText}>
                   <Text style={[styles.cardTitle, { textAlign }]}>
                     {t(card.titleKey)}
@@ -251,20 +263,35 @@ const styles = StyleSheet.create({
   // ── Logo ──────────────────────────────────────────────────────────────────
   logoLTRWrap: {
     alignItems:   'center',
-    marginBottom: 28,
+    marginBottom: 30,
     // Native-only: prevents RTL mirroring. RN Web rejects `direction` and warns.
     ...(Platform.OS === 'web' ? null : { direction: 'ltr' as const }),
   },
+  // Intentional "app badge": the transparent glyph on a soft lavender tile with a
+  // gentle violet lift — replaces the old baked-in square that clashed with canvas.
+  logoBadge: {
+    width:           88,
+    height:          88,
+    borderRadius:    26,
+    backgroundColor: '#EDE7FC',
+    alignItems:      'center',
+    justifyContent:  'center',
+    shadowColor:     ACCENT,
+    shadowOffset:    { width: 0, height: 8 },
+    shadowOpacity:   0.16,
+    shadowRadius:    16,
+    elevation:       4,
+  },
   logoImage: {
-    width:  80,
-    height: 80,
+    width:  58,
+    height: 58,
   },
   logoWordmark: {
     color:         ACCENT,
-    fontSize:      26,
+    fontSize:      24,
     fontWeight:    '900',
-    letterSpacing: 8,
-    marginTop:     10,
+    letterSpacing: 4,
+    marginTop:     12,
   },
 
   // ── Headline ──────────────────────────────────────────────────────────────
@@ -284,19 +311,35 @@ const styles = StyleSheet.create({
     gap:          12,
   },
   card: {
-    flexDirection:  'row',
-    alignItems:     'flex-start',
+    flexDirection:   'row',
+    alignItems:      'center',
     backgroundColor: CARD_BG,
-    borderRadius:   10,
-    borderWidth:    1.5,
-    borderColor:    CARD_BORDER,
-    paddingVertical:   14,
-    paddingHorizontal: 16,
-    gap:            12,
+    borderRadius:    16,
+    borderWidth:     1,
+    borderColor:     '#EFEAFB',
+    // Accent rail on the leading edge (RTL-aware); colour set per-card inline.
+    borderStartWidth: 5,
+    paddingVertical:   15,
+    paddingHorizontal: 15,
+    gap:             13,
+    // Soft elevation — Pastel Mode permits subtle depth (BUFF_BRAND §7.3).
+    shadowColor:   '#1a1636',
+    shadowOffset:  { width: 0, height: 5 },
+    shadowOpacity: 0.06,
+    shadowRadius:  14,
+    elevation:     2,
+  },
+  // Tinted container that gives the emoji consistent alignment + a designed feel.
+  chip: {
+    width:          46,
+    height:         46,
+    borderRadius:   14,
+    alignItems:     'center',
+    justifyContent: 'center',
   },
   cardEmoji: {
-    fontSize:  28,
-    lineHeight: 34,
+    fontSize:   24,
+    lineHeight: 30,
   },
   cardText: {
     flex: 1,
@@ -304,7 +347,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     color:        TEXT_DARK,
     fontSize:     15,
-    fontWeight:   '700',
+    fontWeight:   '800',
     marginBottom: 3,
   },
   cardDesc: {
