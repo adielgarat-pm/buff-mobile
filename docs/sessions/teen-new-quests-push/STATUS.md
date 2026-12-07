@@ -2,7 +2,15 @@
 
 | State | Date | Commit | Tests | Notes |
 |---|---|---|---|---|
-| Built (code complete, prod activation gated) | 2026-12-07 | _pending_ | 6/6 unit green; tsc clean; scan dry-run → 1 teen (Itay) | Branch `pkg/teen-new-quests-push` off `origin/main`. |
+| Built (code complete) | 2026-12-07 | `04064f7` | 6/6 unit green; tsc clean; scan dry-run → 1 teen (Itay) | Branch `pkg/teen-new-quests-push` off `origin/main`, PR #540. |
+| **ACTIVATED in prod + E2E PASS** | 2026-12-07 | — | E2E: real delivery to Itay, 1 token, `suppressed_reason=null` | Edge fn v28 deployed; migration 070 applied; cron `scan_for_teen_new_tasks @ */30` live. |
+
+## Activation + E2E result (2026-12-07 07:08 Asia/Jerusalem)
+- **Edge fn** `push-notification-fanout` → version 28 ACTIVE (adds `teen_tasks_added`).
+- **Migration 070** applied: `scan_for_teen_new_tasks()` + cron `*/30 * * * *` registered.
+- **E2E through the real pipeline:** inserted one `teen_tasks_added` for Itay (mirrors scan output) → webhook → fanout processed in ~2s → `recipient_token_count=1`, `suppressed_reason=null`, token NOT pruned. The EN Option A copy ("Your plan, your call") was accepted by Expo (status ok) for Itay's native token. Full chain verified: new type recognized → teen recipient resolved → copy → native dispatch → clean audit.
+- **Not torn down on purpose:** the E2E row is identical to the cron's output and consumed today's 24h dedupe slot, so the 15:00 cron will NOT double-send to Itay. Deleting it would break ≤1/day.
+- **Finding:** Itay's token (85 days old) is alive — he is reachable. Web path not exercised (0 web subs for Itay); covered structurally by the shared fanout.
 
 ## What shipped in code (branch / PR)
 - **Client:** `notificationRouter.ts` routes `teen_tasks_added` → `child_dashboard` (open-only). Unit test added.
