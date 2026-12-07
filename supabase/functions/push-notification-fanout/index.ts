@@ -87,7 +87,13 @@ const PARENT_RECIPIENT_TYPES = new Set([
   'teen_task_added', // pkg/teen-autonomy — teen self-authored a task; FYI to parent (they can price it)
 ]);
 
-const KID_RECIPIENT_TYPES = new Set(['kid_engagement', 'reward_approved']);
+const KID_RECIPIENT_TYPES = new Set([
+  'kid_engagement',
+  'reward_approved',
+  // pkg/teen-new-quests-push — parent added new task(s); invite the TEEN back.
+  // Teen-scoped (the cron gate excludes 6–11; young kids keep the BUDDY nudge).
+  'teen_tasks_added',
+]);
 
 const SKIP_PUSH_TYPES = new Set([
   'task_completed', // E3 locked off
@@ -113,6 +119,9 @@ const TYPE_TO_PREF_COLUMN: Record<string, string> = {
   child_invite_reminder: 'notif_activation_nudges',
   day1_routine_reminder: 'notif_activation_nudges',
   kid_engagement: 'notif_child_reminders',
+  // pkg/teen-new-quests-push: same child-reminders channel — a family toggling
+  // child reminders off silences this too (teen can also opt out there).
+  teen_tasks_added: 'notif_child_reminders',
   // pkg/vibe-share-notification (D3): same channel as SOS — "my child reached out to me".
   child_vibe_shared: 'notif_parent_alerts',
   // pkg/teen-autonomy: reuse the parent-alerts channel (Adi 2026-09-04).
@@ -193,6 +202,12 @@ function copyForType(
         return { title: `השגרה של ${name} 🌱`, body: `הגיע הזמן של ${reward}. כמה דקות ביחד?`, data: {} };
       case 'kid_engagement':
         return { title: buddy, body: 'פה, מוכן/ה כשתרצה', data: {} };
+      case 'teen_tasks_added':
+        // pkg/teen-new-quests-push — Option A (autonomy/ownership), LOCKED Adi
+        // 2026-12-06. No category, no count, no reward dangle: ownership carries
+        // the motivation. Gender-neutral HE (עלו/להציץ/לבחור). Does not use the
+        // child's name or BUDDY.
+        return { title: 'התוכנית שלך, ההחלטה שלך 👀', body: 'עלו כמה דברים חדשים — אפשר להציץ ולבחור מאיפה להתחיל', data: {} };
       case 'reward_approved':
         return { title: buddy, body: 'ההורה אישר/ה משהו שביקשת 🎉', data: {} };
       default:
@@ -229,6 +244,10 @@ function copyForType(
       return { title: `${name}'s routine 🌱`, body: `It's time for ${reward}. A few minutes together?`, data: {} };
     case 'kid_engagement':
       return { title: buddy, body: 'here, ready when you are', data: {} };
+    case 'teen_tasks_added':
+      // pkg/teen-new-quests-push — Option A (autonomy/ownership), LOCKED Adi
+      // 2026-12-06. No category, no count, no reward dangle. Itay's locale = EN.
+      return { title: 'Your plan, your call 👀', body: 'A few new things are in — take a look and pick where to start', data: {} };
     case 'reward_approved':
       return { title: buddy, body: 'parent said yes to something you asked for 🎉', data: {} };
     default:
