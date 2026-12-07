@@ -24,6 +24,7 @@ import PhilosophyTip from '../../components/PhilosophyTip';
 import { DayScheduleToggles } from '../../components/DayScheduleToggles';
 import { DuplicateToChildModal } from '../../components/parent/DuplicateToChildModal';
 import type { Task, TaskCategory } from '../../types/task';
+import { buildParentTaskRows, formatDueDateRanges, type ParentTaskRow } from '../../lib/parentTaskGrouping';
 // Platform-split time control ("HH:MM" in/out): native OS picker on Android/iOS,
 // browser <input type="time"> on web — a direct DateTimePicker import renders
 // NOTHING on web, leaving every task stuck at the 16:00 default (dead control).
@@ -100,7 +101,17 @@ export default function ParentTasksScreen() {
   // typed/edited anything the dismissal asks confirm-discard (sheetDismissGuard).
   const [openedSnapshot, setOpenedSnapshot] = useState('');
   const [dupTask, setDupTask] = useState<Task | null>(null);
+  // Which multi-date series rows are expanded to reveal their individual dates.
+  const [expandedSeries, setExpandedSeries] = useState<Set<string>>(new Set());
   const { rowDirection } = useRTLStyles();
+
+  const toggleSeries = (key: string) =>
+    setExpandedSeries((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
 
   const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 
@@ -274,6 +285,100 @@ export default function ParentTasksScreen() {
     closeTaskModal();
   };
 
+  // A single task row. Reused for standalone tasks AND for the individual
+  // occurrences revealed under an expanded series (nested + date as meta).
+  const renderTaskRow = (
+    task: Task,
+    opts?: { nested?: boolean; metaText?: string; hideCopy?: boolean },
+  ) => (
+    <TouchableOpacity
+      key={task.id}
+      style={[
+        styles.taskRow,
+        { backgroundColor: T.card, borderColor: T.cardBorder },
+        opts?.nested && styles.nestedRow,
+      ]}
+      onPress={() => handleEditTask(task)}
+      activeOpacity={0.7}
+    >
+      {/* Status-only indicator — the row opens the edit sheet; the parent never
+          completes a task here, so this reads as status, not a checkbox. */}
+      {task.completed ? (
+        <View style={[styles.statusDone, { backgroundColor: T.success }]}>
+          <Text style={{ color: '#fff', fontSize: 12 }}>✓</Text>
+        </View>
+      ) : (
+        <View style={styles.statusPending}>
+          <View style={[styles.statusDot, { backgroundColor: T.textMuted }]} />
+        </View>
+      )}
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.taskTitle, { color: task.completed ? T.textMuted : T.text }]}>
+          {task.title}
+        </Text>
+        <Text style={[styles.taskMeta, { color: T.textMuted }]}>
+          {opts?.metaText ?? t('parentTasks.taskMeta', { time: task.time, credits: task.credits })}
+        </Text>
+      </View>
+      {!opts?.hideCopy && children.length > 1 && (
+        <TouchableOpacity
+          onPress={() => setDupTask(task)}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          style={styles.copyBtn}
+          accessibilityRole="button"
+          accessibilityLabel={t('duplicate.copyTask')}
+        >
+          <Text style={styles.copyIcon}>📋</Text>
+        </TouchableOpacity>
+      )}
+      <Text style={[styles.editChevron, { color: T.textMuted }]}>›</Text>
+    </TouchableOpacity>
+  );
+
+  // A folded multi-date series: one header card with a date summary; tapping it
+  // expands the individual dated occurrences (each still opens its own editor).
+  const renderSeries = (row: ParentTaskRow) => {
+    const expanded = expandedSeries.has(row.key);
+    const { rep } = row;
+    return (
+      <View key={row.key}>
+        <TouchableOpacity
+          style={[styles.taskRow, { backgroundColor: T.card, borderColor: T.cardBorder }]}
+          onPress={() => toggleSeries(row.key)}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          accessibilityLabel={t('parentTasks.seriesA11y', { title: rep.title, count: row.occurrences.length })}
+        >
+          <View style={styles.statusPending}>
+            <View style={[styles.statusDot, { backgroundColor: T.textMuted }]} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.taskTitle, { color: T.text }]}>{rep.title}</Text>
+            <Text style={[styles.taskMeta, { color: T.textMuted }]}>
+              {t('parentTasks.taskMeta', { time: rep.time, credits: rep.credits })}
+            </Text>
+            <Text style={[styles.seriesDates, { color: T.accent }]}>
+              {t('parentTasks.seriesDates', {
+                count: row.occurrences.length,
+                ranges: formatDueDateRanges(row.dueDates),
+              })}
+            </Text>
+          </View>
+          <Text style={[styles.editChevron, { color: T.textMuted }]}>{expanded ? '⌄' : '›'}</Text>
+        </TouchableOpacity>
+        {expanded &&
+          row.occurrences.map((occ) =>
+            renderTaskRow(occ, {
+              nested: true,
+              metaText: formatDueDateRanges([occ.dueDate!]),
+              hideCopy: true,
+            }),
+          )}
+      </View>
+    );
+  };
+
   const selectedChild = children.find((c) => c.childId === selectedChildId);
   const selectedChildName = selectedChild?.displayName ?? '';
 
@@ -395,47 +500,9 @@ export default function ParentTasksScreen() {
             return (
               <View key={stage} style={styles.stageSection}>
                 <Text style={[styles.stageLabel, { color: T.textMuted }]}>{stageLabel}</Text>
-                {stageTasks.map((task) => (
-                  <TouchableOpacity
-                    key={task.id}
-                    style={[styles.taskRow, { backgroundColor: T.card, borderColor: T.cardBorder }]}
-                    onPress={() => handleEditTask(task)}
-                    activeOpacity={0.7}
-                  >
-                    {/* Status-only indicator — the row opens the edit sheet; the
-                        parent never completes a task here, so this reads as status,
-                        not a tappable checkbox. */}
-                    {task.completed ? (
-                      <View style={[styles.statusDone, { backgroundColor: T.success }]}>
-                        <Text style={{ color: '#fff', fontSize: 12 }}>✓</Text>
-                      </View>
-                    ) : (
-                      <View style={styles.statusPending}>
-                        <View style={[styles.statusDot, { backgroundColor: T.textMuted }]} />
-                      </View>
-                    )}
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.taskTitle, { color: task.completed ? T.textMuted : T.text }]}>
-                        {task.title}
-                      </Text>
-                      <Text style={[styles.taskMeta, { color: T.textMuted }]}>
-                        {t('parentTasks.taskMeta', { time: task.time, credits: task.credits })}
-                      </Text>
-                    </View>
-                    {children.length > 1 && (
-                      <TouchableOpacity
-                        onPress={() => setDupTask(task)}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                        style={styles.copyBtn}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('duplicate.copyTask')}
-                      >
-                        <Text style={styles.copyIcon}>📋</Text>
-                      </TouchableOpacity>
-                    )}
-                    <Text style={[styles.editChevron, { color: T.textMuted }]}>›</Text>
-                  </TouchableOpacity>
-                ))}
+                {buildParentTaskRows(stageTasks).map((row) =>
+                  row.isSeries ? renderSeries(row) : renderTaskRow(row.rep),
+                )}
               </View>
             );
           })}
@@ -596,6 +663,8 @@ const styles = StyleSheet.create({
   statusDot:     { width: 8, height: 8, borderRadius: 4, opacity: 0.5 },
   taskTitle:     { fontSize: 15, fontWeight: '500', marginBottom: 2 },
   taskMeta:      { fontSize: 12 },
+  seriesDates:   { fontSize: 12, fontWeight: '600', marginTop: 3 },
+  nestedRow:     { marginLeft: 16, marginRight: 4 },
   centered:      { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 },
   emptyTitle:    { fontSize: 18, fontWeight: '700', textAlign: 'center', marginTop: 8 },
   emptyBody:     { fontSize: 14, textAlign: 'center', marginTop: 8, marginBottom: 20, lineHeight: 20 },

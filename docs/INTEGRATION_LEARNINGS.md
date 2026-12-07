@@ -14,6 +14,15 @@
 
 ## Implementation Notes
 
+### IN-2026-12-07-01: 🚩 Multi-date task model — one task holding a list of dates (parent-task consolidation Way-2)
+
+- **תאריך:** 2026-12-07
+- **מקור:** Adi + CC — Adi opened Itay's task list and hit "כאב ראש": a long wall of what looked like duplicate learning tasks. Investigation showed they are **not** duplicates — they are one-time dated tasks, **one row per `due_date`** (a study plan toward exams). Adi's instinct: "put all the dates on one copy so there are no duplicates."
+- **תיאור:** The data model can't represent "one task, many dates": `due_date` is a **single** date; `schedule_days` is **weekday-based** (can't express arbitrary calendar dates with gaps, no end date). So a plan becomes N rows. **Way-1 (shipped)** folds them in the **parent display only** (`buildParentTaskRows` + `formatDueDateRanges`) — one header card + expandable occurrences; data untouched. **Way-2 (this FLAG)** is the real fix: a task entity holding a **list of occurrence dates**, touching schema + child visibility engine (`isTaskVisibleToday` / `isTaskVisibleOn`) + parent screen + edit/delete-whole-series. Also investigate **why the import/parse created one row per date** in the first place (likely `parse-schedule` / capture expands a range to rows).
+- **השפעה:** Schema change + app change across child + parent + visibility logic → requires a proper package + Values Check (not a direct fix). Not started.
+- **סטטוס:** `open` — scoped to the **teens package** (`pkg/teen-*`). Way-1 display fix shipped on branch `ccr-86c232d3-875ebo`.
+- **קשור ל:** `src/lib/parentTaskGrouping.ts`, `src/screens/parent/ParentTasksScreen.tsx`, `src/utils/taskSchedule.ts`, `src/lib/taskScheduling.ts`, `supabase/functions/parse-schedule/`, `docs/sessions/parent-task-consolidation/`
+
 ### IN-2026-12-01-03: 🚩 pkg/next-day-handoff C2 migration `069` written but NOT applied (awaiting Adi's clock times)
 
 - **תאריך:** 2026-12-01
