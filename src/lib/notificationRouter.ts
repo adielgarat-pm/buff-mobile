@@ -83,6 +83,12 @@ export function resolveRouteAction(data: PushNotificationData): RouteAction {
       return { kind: 'child_preview', childId: data.child_id };
     case 'kid_engagement':
       return { kind: 'child_dashboard' };
+    case 'teen_tasks_added':
+      // pkg/teen-new-quests-push — a parent added new task(s); the teen push
+      // invites them back to their own HQ to choose where to start. Same
+      // open-only contract as kid_engagement (no proven kid-side tray
+      // destination yet — opening the app lands a teen on their dashboard).
+      return { kind: 'child_dashboard' };
     case 'reward_approved':
       return { kind: 'child_rewards' };
     default:
