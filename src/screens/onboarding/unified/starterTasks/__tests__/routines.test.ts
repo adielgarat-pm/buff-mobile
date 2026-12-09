@@ -6,11 +6,11 @@
  * routine start, never two alternatives of the same slot. Unknown challenge or
  * a too-small pool falls back to the mixed list. Default config is unchanged.
  */
-import { generateStarterTasks } from '../generateStarterTasks';
+import { generateStarterTasks, routineKeyFor } from '../generateStarterTasks';
 import { DEFAULT_GENERATOR_CONFIG } from '../generatorConfig';
 import { CHALLENGE_TO_DOMAIN } from '../challengeMap';
 import { TASK_BY_ID } from '../taskLibrary';
-import { MOMENT_FOR_DOMAIN, ROUTINES, addMinutes } from '../routines';
+import { ROUTINES, addMinutes } from '../routines';
 import type { AgeGroup, Gender } from '../../onboardingData';
 
 const AGES: AgeGroup[] = ['6-8', '9-11', '12-14', '15-18'];
@@ -27,9 +27,13 @@ describe('routines data', () => {
     }
   });
 
-  it('no id appears in two slots', () => {
-    const all = Object.values(ROUTINES).flatMap((r) => r.slots.flat());
-    expect(new Set(all).size).toBe(all.length);
+  it('within each routine, no id appears in two slots', () => {
+    // Uniqueness is per-routine: routines intentionally share steps across the
+    // set (e.g. evening_ef reuses the evening wind-down steps).
+    for (const r of Object.values(ROUTINES)) {
+      const ids = r.slots.flat();
+      expect(new Set(ids).size).toBe(ids.length);
+    }
   });
 
   it('addMinutes', () => {
@@ -47,8 +51,8 @@ describe('generateStarterTasks — routine shape', () => {
       for (const gender of GENDERS) {
         for (const mainChallenge of challenges) {
           const out = generateStarterTasks({ ageGroup, gender, mainChallenge, config: ROUTINE });
-          const moment = MOMENT_FOR_DOMAIN[CHALLENGE_TO_DOMAIN[mainChallenge]];
-          const r = ROUTINES[moment];
+          const r = ROUTINES[routineKeyFor(CHALLENGE_TO_DOMAIN[mainChallenge], ageGroup)];
+          const moment = r.moment; // emitted moment drives source + timeOfDay + times
           const ctx = `${ageGroup}/${gender}/${mainChallenge}`;
 
           expect([ctx, out.length >= 4 && out.length <= 5]).toEqual([ctx, true]);
@@ -85,6 +89,32 @@ describe('generateStarterTasks — routine shape', () => {
   it('is deterministic', () => {
     const input = { ageGroup: '15-18' as AgeGroup, gender: 'girl' as Gender, mainChallenge: 'planning_org', config: ROUTINE };
     expect(generateStarterTasks(input)).toEqual(generateStarterTasks(input));
+  });
+
+  it('teens with a planning / self-management goal get the EF evening routine, not the childish prep', () => {
+    // pkg/teen-routines: 12-18 + domain 3 (planning_org) or 6 (self_management)
+    // → evening_ef. The exact id list proves the childish prep steps
+    // (d3_pack_timetable / d1_layout_clothes) are gone.
+    const EXPECTED = ['d6_tomorrow_top', 'd6_first_step', 'd1_set_alarm', 'd4_screens_off', 'd5_one_good_thing'];
+    for (const mainChallenge of ['planning_org', 'self_management']) {
+      for (const ageGroup of ['12-14', '15-18'] as AgeGroup[]) {
+        const out = generateStarterTasks({ ageGroup, mainChallenge, config: ROUTINE });
+        const ctx = `${ageGroup}/${mainChallenge}`;
+        expect([ctx, out.map((t) => t.id)]).toEqual([ctx, EXPECTED]);
+        expect([ctx, out.every((t) => t.source === 'routine:evening')]).toEqual([ctx, true]);
+      }
+    }
+  });
+
+  it('pre-teens keep the existing prep routine (evening_ef is teen-only)', () => {
+    // 9-11 organisation (domain 3) must NOT get evening_ef — the new tasks are
+    // 12-18 only, and the young prep routine stays appropriate here.
+    for (const ageGroup of ['6-8', '9-11'] as AgeGroup[]) {
+      const out = generateStarterTasks({ ageGroup, mainChallenge: 'organisation', config: ROUTINE });
+      const ids = out.map((t) => t.id);
+      expect([ageGroup, ids.includes('d6_tomorrow_top')]).toEqual([ageGroup, false]);
+      expect([ageGroup, ids.includes('d6_first_step')]).toEqual([ageGroup, false]);
+    }
   });
 
   it('unknown main challenge falls back to the mixed list', () => {

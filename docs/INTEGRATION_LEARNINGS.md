@@ -1817,6 +1817,36 @@ CC recovered both times by following the Lesson 2026-05-04 mitigation playbook: 
 - **סטטוס:** `resolved`
 - **קשור ל:** `src/navigation/RootNavigator.tsx`, onboarding funnel (`onboarding_events.variant = '4_motivator'`)
 
+### Lesson 2026-12-09 — Teen onboarding gave a 15-18 a child's evening prep routine (IN-2026-12-09-01)
+
+- **תאריך:** 2026-12-09
+- **מקור:** Adi (admin — new family חגי/שחק) → CC (read-only DB trace + code audit)
+- **תיאור:** A parent registered a 15-18 teen with goal `planning_org`; onboarding
+  generated an evening routine of "pack your bag using tomorrow's schedule" +
+  "lay out tomorrow's clothes" — reads as a young child's prep, felt irrelevant,
+  family churned (kid skipped the teen start screen, no activation). Root cause:
+  routines are keyed by time-of-day moment with generic slots authored mainly for
+  younger kids; `planning_org`→domain 3→evening routine's first slots had no
+  teen alternative and `routineMainDomainBonus` surfaced bag-packing first. The
+  genuinely teen EF tasks existed in the library but sat in the wrong moment.
+  Two deeper findings: (1) a daily routine needs **concrete, daily-repeatable**
+  steps — abstract/conditional "teen planning" tasks (look at the week, spread a
+  big assignment) fail as a daily anchor; (2) the **single-moment** routine model
+  fits evening-heavy goals (planning, self-management) but can't express goals
+  whose real teen content spans the day (screens, life-independence).
+- **השפעה:** `pkg/teen-routines` — new `evening_ef` routine for 12-18 + domain
+  {3,6} (`routineKeyFor`), 2 new library tasks, per-routine slot-uniqueness.
+  `academic_perf` audited and left unchanged. Live data fix for שחק (traceable in
+  teen-routines/STATUS.md). No win-back email — חגי `marketing_consent=false`.
+- **Pattern to watch:** when adding an age-targeted routine, check that the
+  highest-weight slot task is age-appropriate for the OLDEST band it serves, not
+  just eligible; and that a "daily" task is actually daily-repeatable and
+  concrete, not conditional. Also: `main-domain bonus` can surface the wrong step.
+- **סטטוס:** `resolved` (this package) — **package B deferred:** `social_media`
+  (domain 4) + `life_independence` (domain 7) need a cross-moment generation shape.
+- **קשור ל:** `pkg/teen-routines` (SPEC/STATUS), `starterTasks/routines.ts`,
+  `onboarding-starter-tasks/DOMAIN_RESEARCH.md`
+
 ---
 
 ## איך למלא ערך חדש

@@ -346,6 +346,21 @@ export const STARTER_TASK_LIBRARY: StarterTaskDef[] = [
     ageBands: ['15-18'], sexLean: 'both',
     evidenceTag: 'ADDitude', rationale: 'Light self-review', enabled: true, baseWeight: 2,
   },
+  // Teen evening EF steps (pkg/teen-routines) — concrete, daily planning for the
+  // evening_ef routine. Prioritize + initiate; replaces the young "pack bag /
+  // lay out clothes" prep for teens who pick a planning/self-management goal.
+  {
+    id: 'd6_tomorrow_top', domain: 6, timeOfDay: 'evening',
+    title: { en: 'Write the 1–2 most important things for tomorrow', he: 'לכתוב את 1–2 הדברים הכי חשובים למחר' },
+    ageBands: ['12-14', '15-18'], sexLean: 'both',
+    evidenceTag: 'HOPS/ADDitude-planner', rationale: 'Prioritize + externalize the day ahead (metacognition lever)', enabled: true, baseWeight: 3,
+  },
+  {
+    id: 'd6_first_step', domain: 6, timeOfDay: 'evening',
+    title: { en: 'Write the first step of your biggest task', he: 'לכתוב מה הצעד הראשון של המשימה הכי גדולה' },
+    ageBands: ['12-14', '15-18'], sexLean: 'both',
+    evidenceTag: 'CHP/BreakDown', rationale: 'Task initiation — make the hidden first move visible', enabled: true, baseWeight: 3,
+  },
 
   // ── Domain 7 — Independence / life skills (Unified, mild in teens) ─────────
   {
