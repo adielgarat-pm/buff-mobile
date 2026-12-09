@@ -20,6 +20,10 @@ import type { Domain, TimeOfDay } from './types';
 
 export type RoutineMoment = 'morning' | 'afternoon' | 'evening';
 
+/** A selectable routine key: a plain time-of-day moment, or a goal-specific
+ *  variant (same emitted moment, different steps). See routineKeyFor. */
+export type RoutineKey = RoutineMoment | 'evening_ef';
+
 export interface RoutineDef {
   moment: RoutineMoment;
   /** HH:MM of the first step. */
@@ -30,7 +34,7 @@ export interface RoutineDef {
   slots: string[][];
 }
 
-export const ROUTINES: Record<RoutineMoment, RoutineDef> = {
+export const ROUTINES: Record<RoutineKey, RoutineDef> = {
   // Getting out of the house.
   morning: {
     moment: 'morning',
@@ -78,6 +82,25 @@ export const ROUTINES: Record<RoutineMoment, RoutineDef> = {
       ['d4_charge_outside'],
       ['d4_screens_off'],
       ['d5_one_good_thing', 'd5_good_at'],
+    ],
+  },
+  // Teen executive-function evening routine (pkg/teen-routines). Selected for
+  // 12-18 when the main goal is organisation/planning (domain 3) or self/time-
+  // management (domain 6) — see routineKeyFor. Replaces the young "get ready for
+  // school" evening prep (pack bag / lay out clothes), which read as childish to
+  // a teen, with concrete daily EF steps: prioritize tomorrow, name the first
+  // step, then wind down. Shares the wind-down steps with the evening routine by
+  // design (so ids repeat across routines — uniqueness is enforced per-routine).
+  evening_ef: {
+    moment: 'evening',
+    start: '19:30',
+    spacingMin: 10,
+    slots: [
+      ['d6_tomorrow_top'],
+      ['d6_first_step'],
+      ['d1_set_alarm'],
+      ['d4_screens_off'],
+      ['d5_one_good_thing'],
     ],
   },
 };

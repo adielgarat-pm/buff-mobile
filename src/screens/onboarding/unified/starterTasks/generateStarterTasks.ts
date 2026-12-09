@@ -20,6 +20,7 @@ import type { Domain, GenerateInput, GeneratedTask, GeneratorConfig, LearnedScor
 import type { AgeGroup, Gender } from '../onboardingData';
 import { STARTER_TASK_LIBRARY, TASK_BY_ID } from './taskLibrary';
 import { MOMENT_FOR_DOMAIN, ROUTINES, addMinutes } from './routines';
+import type { RoutineKey, RoutineMoment } from './routines';
 import { domainForChallenge } from './challengeMap';
 import { resolveConfig } from './generatorConfig';
 import { categoryFor, hhmmFor } from './timeOfDay';
@@ -223,6 +224,26 @@ export function generateStarterTasks(input: GenerateInput): GeneratedTask[] {
 }
 
 /**
+ * Which routine a child gets. Normally the main challenge's time-of-day moment
+ * (MOMENT_FOR_DOMAIN). Exception (pkg/teen-routines): teens (12-18) whose main
+ * goal is organisation/planning (domain 3) or self/time-management (domain 6)
+ * get the executive-function evening routine (`evening_ef`) instead of the young
+ * "get ready for school" evening prep (pack bag / lay out clothes) or the
+ * afternoon homework routine. An explicit parent moment override (RoutineEditor)
+ * wins over the exception, so the parent can always pick a plain moment.
+ */
+export function routineKeyFor(
+  mainDomain: Domain,
+  ageGroup: AgeGroup,
+  moment?: RoutineMoment,
+): RoutineKey {
+  if (moment) return moment;
+  const isTeen = ageGroup === '12-14' || ageGroup === '15-18';
+  if (isTeen && (mainDomain === 3 || mainDomain === 6)) return 'evening_ef';
+  return MOMENT_FOR_DOMAIN[mainDomain];
+}
+
+/**
  * Routine shape: one moment (from the main challenge's domain), the best
  * `routineSize` slots of that moment's routine, emitted in slot order with
  * times spaced from the routine's start. Per slot, the best-scoring eligible
@@ -237,7 +258,7 @@ function generateRoutine(
 ): GeneratedTask[] | null {
   const mainDomain = domainForChallenge(input.mainChallenge);
   if (mainDomain === null) return null;
-  const routine = ROUTINES[input.moment ?? MOMENT_FOR_DOMAIN[mainDomain]];
+  const routine = ROUTINES[routineKeyFor(mainDomain, input.ageGroup, input.moment)];
 
   const additionalDomains = new Set(
     (input.additionalChallenges ?? [])
