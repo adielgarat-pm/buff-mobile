@@ -1786,6 +1786,8 @@
   "parentTasks.day.6": "Sa",
   "parentTasks.daysPausedHint": "Task paused — it won't show to your child until you pick a day",
   "parentTasks.oneTimeHint": "One-time task — scheduled for {{date}}",
+  "parentTasks.seriesDates": "{{count}} days · {{ranges}}",
+  "parentTasks.seriesA11y": "Task series: {{title}}, {{count}} dates",
   "parentRewards.title": "Rewards",
   "parentRewards.addBtn": "+ Add Reward",
   "parentRewards.noChildren": "No children yet.",

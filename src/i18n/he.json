@@ -1786,6 +1786,8 @@
   "parentTasks.day.6": "ש׳",
   "parentTasks.daysPausedHint": "המשימה מושהית — לא תוצג לילד עד שתבחרי יום",
   "parentTasks.oneTimeHint": "משימה חד־פעמית — מתוזמנת ל‑{{date}}",
+  "parentTasks.seriesDates": "{{count}} ימים · {{ranges}}",
+  "parentTasks.seriesA11y": "סדרת משימות: {{title}}, {{count}} תאריכים",
   "parentRewards.title": "פרסים",
   "parentRewards.addBtn": "+ הוסף פרס",
   "parentRewards.noChildren": "אין ילדים עדיין.",
