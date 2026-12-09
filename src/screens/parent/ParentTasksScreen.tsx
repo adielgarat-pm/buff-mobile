@@ -319,6 +319,13 @@ export default function ParentTasksScreen() {
         <Text style={[styles.taskMeta, { color: T.textMuted }]}>
           {opts?.metaText ?? t('parentTasks.taskMeta', { time: task.time, credits: task.credits })}
         </Text>
+        {/* Standalone one-time task: show its date so same-time rows stay distinct.
+            (Nested occurrences already carry the date in metaText.) */}
+        {!opts?.metaText && task.dueDate && (
+          <Text style={[styles.seriesDates, { color: T.accent }]}>
+            {formatDueDateRanges([task.dueDate])}
+          </Text>
+        )}
       </View>
       {!opts?.hideCopy && children.length > 1 && (
         <TouchableOpacity

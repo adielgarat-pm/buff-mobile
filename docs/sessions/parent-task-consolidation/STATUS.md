@@ -21,6 +21,8 @@
   occurrences (each still opens its own editor). Recurring / single dated tasks
   are unchanged. No "delete whole series" (per-occurrence delete only). Copy-to-
   child hidden on a folded header.
+- A standalone one-time (dated) task now shows its own date too, so same-time
+  rows (e.g. the 08:00 exams) stay distinct. (Adi approved 2026-12-09.)
 - i18n: `parentTasks.seriesDates`, `parentTasks.seriesA11y` (he + en). Copy
   approved by Adi in chat 2026-12-07.
 
