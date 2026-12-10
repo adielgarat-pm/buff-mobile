@@ -26,7 +26,7 @@ pick-weekend. **6-8 / 9-11 untouched.** Pure TS seed data → new onboardings on
 
 ## Open / follow-ups
 
-- **admin-web mirror** (`admin-web/src/lib/starterTasks/onboardingData.ts`) not
-  synced — admin board preview only; Adi's call whether to sync.
+- **admin-web mirror** (`admin-web/src/lib/starterTasks/onboardingData.ts`) **synced**
+  (Adi, 2026-12-10); admin-web `tsc` clean.
 - **Money in UStep5 preview** — left as the existing post-onboarding suggestion.
 - **Hat-4:** eyeball a teen's seeded reward menu on Android + Web.

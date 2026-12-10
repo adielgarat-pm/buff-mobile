@@ -93,9 +93,9 @@ existing children's reward menus are untouched.
 
 ## Open / follow-ups
 
-- **admin-web mirror:** `admin-web/src/lib/starterTasks/onboardingData.ts` holds a
-  vendored copy of `REWARD_PICKS` (admin-only board). Not synced here — flagged
-  for Adi: sync in this package, or leave (admin preview only).
+- **admin-web mirror:** `admin-web/src/lib/starterTasks/onboardingData.ts` (vendored
+  copy of `REWARD_PICKS`, admin-only board) **synced** in this package (Adi, 2026-12-10);
+  admin-web `tsc` clean.
 - **Surface money-conversion inside onboarding preview?** Considered; left as the
   existing post-onboarding Rewards-screen suggestion. Adi's call if we want it in
   the UStep5 preview too.
