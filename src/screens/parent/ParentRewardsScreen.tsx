@@ -42,6 +42,11 @@ interface StoreReward {
   size:           string;
   credits_needed: number;
   cash_value?:    number | null;
+  // pkg/money-reward-choice — 'spend' (pay out) | 'save' (kept with the parent).
+  // NULL on legacy cash rewards reads as 'spend'. saved_total is the running
+  // savings the teen watches grow in save mode.
+  cash_mode?:     string | null;
+  saved_total?:   number | null;
 }
 
 /** Daily-BUFFs fallback when a child has no tasks yet (matches onboarding preview). */
@@ -86,6 +91,8 @@ export default function ParentRewardsScreen() {
   const [approvingId, setApprovingId] = useState<string | null>(null);
   // Cash-conversion mode: the modal becomes the "Convert BUFFs to cash" editor.
   const [cashMode, setCashMode]       = useState(false);
+  // pkg/money-reward-choice — which framing the cash reward uses.
+  const [cashKind, setCashKind]       = useState<'spend' | 'save'>('spend');
   const [newCash, setNewCash]         = useState('');
 
   // Money-motivation gate + the child's daily-BUFFs earning potential (drives the
@@ -150,7 +157,7 @@ export default function ParentRewardsScreen() {
     setRewardsLoading(true);
     const { data, error } = await supabase
       .from('store_rewards')
-      .select('id, title, title_he, emoji, size, credits_needed, cash_value')
+      .select('id, title, title_he, emoji, size, credits_needed, cash_value, cash_mode, saved_total')
       .eq('child_id', childId)
       .eq('is_redeemed', false);
     if (error) console.error('[ParentRewards] fetch error:', error.message);
@@ -200,12 +207,14 @@ export default function ParentRewardsScreen() {
     setEditingId(null);
     setApprovingId(null);
     setCashMode(false);
+    setCashKind('spend');
   };
 
   const openModal = () => {
     setApprovingId(null);
     setEditingId(null);
     setCashMode(false);
+    setCashKind('spend');
     setNewCash('');
     setNewTitle('');
     setNewEmoji('🎁');
@@ -221,6 +230,7 @@ export default function ParentRewardsScreen() {
     setEditingId(r.id);
     const isCash = r.cash_value != null;
     setCashMode(isCash);
+    setCashKind(r.cash_mode === 'save' ? 'save' : 'spend');
     setNewCash(isCash ? String(r.cash_value) : '');
     setNewTitle(pickI18nColumn(r, i18n.language));
     setNewEmoji(r.emoji?.trim() || '🎁');
@@ -262,6 +272,7 @@ export default function ParentRewardsScreen() {
     setApprovingId(null);
     setEditingId(null);
     setCashMode(true);
+    setCashKind('spend');
     setNewCash('');
     setNewTitle(pickLang(MONEY_CONVERSION_REWARD.title, i18n.language));
     setNewEmoji(MONEY_CONVERSION_REWARD.emoji);
@@ -276,6 +287,7 @@ export default function ParentRewardsScreen() {
     setApprovingId(s.id);
     setEditingId(null);
     setCashMode(false);
+    setCashKind('spend');
     setNewCash('');
     setNewTitle(s.title);
     setNewEmoji(s.emoji?.trim() || '🎁');
@@ -311,8 +323,11 @@ export default function ParentRewardsScreen() {
       }
       return;
     }
-    // Balance changed — refresh the balance card.
+    // Balance changed — refresh the balance card. Also refetch rewards so a
+    // save-mode reward's running savings total (bumped server-side in the RPC)
+    // updates on the card. pkg/money-reward-choice.
     refetchChildren();
+    if (selectedChildId) fetchRewards(selectedChildId);
   };
 
   const handleRedemptionLetsTalk = async (r: RewardRedemption) => {
@@ -336,6 +351,7 @@ export default function ParentRewardsScreen() {
       size:           r.size,
       credits_needed: r.credits_needed,
       cash_value:     r.cash_value ?? null,
+      cash_mode:      r.cash_mode ?? null, // saved_total starts fresh (column default 0)
       is_redeemed:    false,
     }));
     const { error } = await supabase.from('store_rewards').insert(rows as never);
@@ -378,6 +394,7 @@ export default function ParentRewardsScreen() {
       };
       if (cashMode) {
         updates.cash_value = cashValue;
+        updates.cash_mode  = cashKind;
       } else {
         // Collapse to the typed value (matches the custom-reward INSERT, which
         // only writes `title`). A Hebrew UI renders `title_he` via
@@ -414,6 +431,7 @@ export default function ParentRewardsScreen() {
       is_redeemed:       false,
       proposed_by_child: !!approvingId,
       cash_value:        cashValue,
+      cash_mode:         cashMode ? cashKind : null,
     } as never).select('id').single();
 
     if (!error && approvingId && data) {
@@ -590,7 +608,15 @@ export default function ParentRewardsScreen() {
                     const isValidSize = (['small', 'medium', 'large'] as const).includes(reward.size as RewardSize);
                     const goalLabel =
                       reward.cash_value != null
-                        ? t('parentRewards.cashBadge', { symbol: currencySymbol, amount: reward.cash_value })
+                        ? reward.cash_mode === 'save'
+                          // Save mode — show the running savings total (grows each
+                          // approved redemption), with the per-redemption amount.
+                          ? t('parentRewards.savedBadge', {
+                              symbol: currencySymbol,
+                              saved:  formatNum(reward.saved_total ?? 0),
+                              amount: reward.cash_value,
+                            })
+                          : t('parentRewards.cashBadge', { symbol: currencySymbol, amount: reward.cash_value })
                         : isValidSize
                           ? t('parentRewards.rewardGoal', { size: t(`parentRewards.size.${reward.size as RewardSize}`) })
                           : null; // legacy/catalog rewards may have no size — omit the goal line rather than show a raw key
@@ -692,6 +718,36 @@ export default function ParentRewardsScreen() {
                       </Text>
                       <Text style={[styles.sizeBtnHint, { color: newSize === opt.value ? 'rgba(255,255,255,0.7)' : T.textMuted }]}>
                         {t(opt.hintKey)}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </>
+            )}
+
+            {/* Money framing — spend (pay out) vs save (kept with the parent).
+                pkg/money-reward-choice. */}
+            {cashMode && (
+              <>
+                <Text style={[styles.inputLabel, { color: T.textMuted }]}>
+                  {t('parentRewards.modal.moneyModeLabel')}
+                </Text>
+                <View style={styles.sizeRow}>
+                  {(['spend', 'save'] as const).map(k => (
+                    <TouchableOpacity
+                      key={k}
+                      style={[
+                        styles.sizeBtn,
+                        { borderColor: T.cardBorder },
+                        cashKind === k && { backgroundColor: T.accent, borderColor: T.accent },
+                      ]}
+                      onPress={() => setCashKind(k)}
+                    >
+                      <Text style={[styles.sizeBtnLabel, cashKind === k && { color: '#fff' }]}>
+                        {t(k === 'spend' ? 'parentRewards.modal.modeSpend' : 'parentRewards.modal.modeSave')}
+                      </Text>
+                      <Text style={[styles.sizeBtnHint, { color: cashKind === k ? 'rgba(255,255,255,0.7)' : T.textMuted }]}>
+                        {t(k === 'spend' ? 'parentRewards.modal.modeSpendHint' : 'parentRewards.modal.modeSaveHint')}
                       </Text>
                     </TouchableOpacity>
                   ))}

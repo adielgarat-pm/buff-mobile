@@ -215,6 +215,34 @@ describe('ChildRewardsScreen (Mint) — always close to a win', () => {
     expect(queryByText(/parentRewards\.cashBadge/)).toBeNull();
   });
 
+  // pkg/money-reward-choice — a 'save'-mode cash reward is the one deliberate
+  // exception: the teen sees the running savings total (the reward is watching
+  // it grow). Spend mode keeps money off the child side.
+  test('save-mode cash reward: the running savings line IS shown to the child', () => {
+    balanceState.balance = 0;
+    supabaseState.result = {
+      data: [reward({ credits_needed: 100, cash_value: 50, cash_mode: 'save', saved_total: 150 })],
+      error: null,
+    };
+
+    const { getByText } = render(<ChildRewardsScreen />);
+
+    expect(getByText('childRewards.needed:100')).toBeTruthy();
+    expect(getByText('childRewards.savedSoFar')).toBeTruthy();
+  });
+
+  test('spend-mode cash reward: no savings line (money stays parent-facing)', () => {
+    balanceState.balance = 0;
+    supabaseState.result = {
+      data: [reward({ credits_needed: 100, cash_value: 50, cash_mode: 'spend' })],
+      error: null,
+    };
+
+    const { queryByText } = render(<ChildRewardsScreen />);
+
+    expect(queryByText('childRewards.savedSoFar')).toBeNull();
+  });
+
   test('unlocked rewards sort before locked ones', () => {
     balanceState.balance = 50;
     supabaseState.result = {

@@ -1870,6 +1870,31 @@ CC recovered both times by following the Lesson 2026-05-04 mitigation playbook: 
 
 ---
 
+### F-2026-12-10-02: מסך-הילד מוסתר-מכסף בכוונה — ה-SPEC הישן טעה
+
+- **תאריך:** 2026-12-10
+- **מקור:** CC — בהקשר של `sessions/money-reward-choice/` (A1)
+- **תיאור:** בבניית מצב-החיסכון התגלה שמסכי-הילד (`ChildRewardsScreen` מנטה +
+  `GamerRewardsScreen`) **מסתירים כסף בכוונה** — מציגים רק מחיר ב-BUFFs, עם הערה
+  מפורשת בקוד *"never a money tag on the child side"*. זאת למרות ש-SPEC של
+  `money-conversion-reward` טען שהילד רואה מזומן. **קוד = ground truth** (CLAUDE.md
+  §Documentation Discipline): ה-SPEC ההוא היה stale. Adi הכריעה (2026-12-10) שלמצב
+  **חיסכון** הנער **כן** רואה את הסכום-הרץ — זה עצם הפרס — כחריג-מכוון יחיד לכלל,
+  רק עבור פרס שההורה יצר במפורש כ-`save`.
+- **החלטת-מימוש:** ה-`saved_total` **מאוחסן על שורת הפרס** ומוגדל בתוך ה-RPC
+  `approve_reward_redemption` (migration 071), ולא נגזר מהיסטוריית `reward_redemptions`
+  בזמן קריאה. זה אטומי (בלי drift/double-count — ה-RPC ממילא חד-פעמי לכל redemption),
+  ומונע תלות ב-RLS של הילד על טבלת ה-redemptions. התוספת ל-RPC = `UPDATE` יחיד אחרי
+  הניכוי, מבוקר `cash_mode='save'` — שאר הנתיב הכספי verbatim מ-057.
+- **השפעה:** קוד (2 מסכי-ילד, מסך-הורה, RPC), UX (כסף על מסך-הילד — חריג מכוון),
+  docs. לשים לב: כל SPEC עתידי שנשען על `money-conversion-reward` לגבי מה הילד רואה —
+  לאמת מול הקוד.
+- **סטטוס:** `resolved` (this package)
+- **קשור ל:** `pkg/money-reward-choice`, `money-conversion-reward`, migration 057/071,
+  `feedback_schema_change_gate`, A1 ב-`TEEN_FEATURES_2026-12-10.md`
+
+---
+
 ## איך למלא ערך חדש
 
 CC, Claude.ai, או Adi — מי שמגלה את ההפתעה רושם. הפורמט:

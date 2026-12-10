@@ -45,6 +45,7 @@ import { supabase } from '../../integrations/supabase/client';
 import PauseEmptyState from '../../components/PauseEmptyState';
 import WelcomeBackModal, { useWelcomeBack } from '../../components/WelcomeBackModal';
 import { pickI18nColumn } from '../../lib/i18nString';
+import { getCurrencySymbol } from '../../lib/currency';
 import { useChildSuggestions } from '../../hooks/useChildSuggestions';
 import { useRewardRedemptions } from '../../hooks/useRewardRedemptions';
 import { SuggestModal, SuggestionStatusList, type SuggestPalette } from '../../components/child/ChildSuggest';
@@ -92,6 +93,10 @@ interface StoreReward {
   credits_needed: number;
   is_redeemed:    boolean;
   cash_value?:    number | null;
+  // pkg/money-reward-choice — 'save'-mode cash reward shows its running savings
+  // total to the child (deliberate exception to the money-free child side).
+  cash_mode?:     string | null;
+  saved_total?:   number | null;
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
@@ -146,7 +151,7 @@ export default function GamerRewardsScreen() {
     setFetchError(false);
     supabase
       .from('store_rewards')
-      .select('id, title, title_he, emoji, size, credits_needed, is_redeemed, cash_value')
+      .select('id, title, title_he, emoji, size, credits_needed, is_redeemed, cash_value, cash_mode, saved_total')
       .eq('child_id', childId)
       .eq('is_redeemed', false)
       .then(({ data, error }) => {
@@ -324,14 +329,23 @@ export default function GamerRewardsScreen() {
                         >
                           {pickI18nColumn(reward, i18n.language)}
                         </Text>
-                        {/* Always the Buffs price — never a money tag on the child
-                            side (cash_value stays parent-facing in ParentRewardsScreen). */}
+                        {/* The Buffs price. Money stays off the child side EXCEPT a
+                            'save'-mode cash reward, whose growing savings total is
+                            shown on purpose (pkg/money-reward-choice). */}
                         <Text style={[
                           styles.cardCost,
                           { color: isUnlocked ? COLORS.lime : COLORS.textMuted },
                         ]}>
                           💎 {reward.credits_needed}
                         </Text>
+                        {reward.cash_mode === 'save' && (
+                          <Text style={[styles.cardCost, { color: COLORS.lime }]}>
+                            {t('childRewards.savedSoFar', {
+                              symbol: getCurrencySymbol(),
+                              amount: formatNum(reward.saved_total ?? 0),
+                            })}
+                          </Text>
+                        )}
 
                         {pending ? (
                           <View style={styles.pendingWrap}>
