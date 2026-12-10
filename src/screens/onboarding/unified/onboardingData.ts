@@ -309,12 +309,12 @@ export const REWARD_PICKS: Record<string, Record<AgeGroup, RewardItem[]>> = {
       { id: 'so_3', title: { en: 'Pajama party — 2 friends + movie',           he: "מסיבת פיג'מות — 2 חברות + סרט"      }, emoji: '🎉', size: 'large'  },
     ],
     '12-14': [
-      { id: 'so_3', title: { en: 'Pajama party — 2 friends + movie',           he: "מסיבת פיג'מות — 2 חברות + סרט"      }, emoji: '🎉', size: 'large'  },
-      { id: 'so_2', title: { en: 'Family movie night',                         he: 'ערב סרט משפחתי'                      }, emoji: '🍿', size: 'small'  },
+      { id: 'so_friends', title: { en: "A night with friends — your pick, the living room's yours", he: 'ערב עם חברים/ות — אתם בוחרים, והסלון שלכם' }, emoji: '🎉', size: 'large'  },
+      { id: 'so_curfew',  title: { en: 'Extended curfew by 30 minutes', he: 'הארכת שעת חזרה ב-30 דקות' }, emoji: '🌙', size: 'medium' },
     ],
     '15-18': [
-      { id: 'so_3', title: { en: 'Pajama party — 2 friends + movie',           he: "מסיבת פיג'מות — 2 חברות + סרט"      }, emoji: '🎉', size: 'large'  },
-      { id: 'so_4', title: { en: 'Extended curfew by 30 minutes',              he: 'הארכת שעת חזרה ב-30 דקות'           }, emoji: '🌙', size: 'medium' },
+      { id: 'so_friends', title: { en: "A night with friends — your pick, the living room's yours", he: 'ערב עם חברים/ות — אתם בוחרים, והסלון שלכם' }, emoji: '🎉', size: 'large'  },
+      { id: 'so_curfew',  title: { en: 'Extended curfew by 30 minutes', he: 'הארכת שעת חזרה ב-30 דקות' }, emoji: '🌙', size: 'medium' },
     ],
   },
   privileges: {
@@ -327,12 +327,14 @@ export const REWARD_PICKS: Record<string, Record<AgeGroup, RewardItem[]>> = {
       { id: 'so_2', title: { en: 'Family movie night',                 he: 'ערב סרט משפחתי'                  }, emoji: '🍿',   size: 'small'  },
     ],
     '12-14': [
-      { id: 'pr_3', title: { en: 'Chef for a night or pick a takeout', he: 'שף לערב אחד או לבחור משלוח'     }, emoji: '🍕🥡', size: 'medium' },
-      { id: 'so_2', title: { en: 'Family movie night',                 he: 'ערב סרט משפחתי'                  }, emoji: '🍿',   size: 'small'  },
+      { id: 'pr_ride',       title: { en: 'A special ride — you pick where (friends, a club, a hangout)', he: 'הסעה מיוחדת — אתם בוחרים לאן (חברים / חוג / בילוי)' }, emoji: '🚗', size: 'large'  },
+      { id: 'pr_livingroom', title: { en: "The living room's yours for the evening — a movie, gaming, or friends", he: 'הסלון שלכם לערב — סרט, גיימינג או חברים' }, emoji: '🛋️', size: 'medium' },
+      { id: 'pr_passion',    title: { en: 'Your favorite activity or hobby — your pick', he: 'פעילות/תחביב שאתם אוהבים — אתם בוחרים' }, emoji: '🎲', size: 'medium' },
     ],
     '15-18': [
-      { id: 'pr_3', title: { en: 'Chef for a night or pick a takeout', he: 'שף לערב אחד או לבחור משלוח'     }, emoji: '🍕🥡', size: 'medium' },
-      { id: 'pr_5', title: { en: 'Pick the weekend plan',              he: 'לבחור את תוכנית הסופ״ש'         }, emoji: '🗓️',   size: 'medium' },
+      { id: 'pr_ride',       title: { en: 'A special ride — you pick where (friends, a club, a hangout)', he: 'הסעה מיוחדת — אתם בוחרים לאן (חברים / חוג / בילוי)' }, emoji: '🚗', size: 'large'  },
+      { id: 'pr_livingroom', title: { en: "The living room's yours for the evening — a movie, gaming, or friends", he: 'הסלון שלכם לערב — סרט, גיימינג או חברים' }, emoji: '🛋️', size: 'medium' },
+      { id: 'pr_passion',    title: { en: 'Your favorite activity or hobby — your pick', he: 'פעילות/תחביב שאתם אוהבים — אתם בוחרים' }, emoji: '🎲', size: 'medium' },
     ],
   },
 };

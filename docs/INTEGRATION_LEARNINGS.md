@@ -1847,6 +1847,27 @@ CC recovered both times by following the Lesson 2026-05-04 mitigation playbook: 
 - **קשור ל:** `pkg/teen-routines` (SPEC/STATUS), `starterTasks/routines.ts`,
   `onboarding-starter-tasks/DOMAIN_RESEARCH.md`
 
+### Lesson 2026-12-10 — Teen onboarding rewards were a child's defaults; the teen lever is parent-controlled ACCESS (IN-2026-12-10-01)
+
+- **תאריך:** 2026-12-10
+- **מקור:** Adi (המשך לבדיקת חגי/שחק) → CC (audit של `REWARD_PICKS` + מחקר מתבגרים)
+- **תיאור:** אותו onboarding שנתן לחגי משימות ילדותיות נתן גם **פרס** ילדותי —
+  "מסיבת פיג'מות — 2 חברות + סרט" (`so_3`), וכ-`large` (הפרס הראשי) של המוטיבטור
+  החברתי. הפרסים ממופתחים לפי מוטיבטור×גיל בלבד (ללא סינון מגדר), אז בן קיבל
+  "חברות". עיקרון עיצובי שעלה מהמחקר: מתבגר לא רוצה *חפץ*, הוא רוצה **גישה**,
+  וההורה הוא שומר-הסף — אוטונומיה (שעת חזרה, בחירה), גישה חברתית (חברים, המרחב
+  המשותף — מתבגרי ADHD רגישים-יתר לתגמול חברתי), וכסף/ניידות (הסעה = המפתח לחיים
+  החברתיים). הפרס של איתי הוא לא "D&D" אלא "ההסעה לשוהם שמאפשרת D&D".
+- **השפעה:** `pkg/teen-rewards` — החלפת הטווחים 12-18 ב-`social` + `privileges`
+  (ערב חברים/הסלון, שעת חזרה, הסעה מיוחדת, הסלון שלכם, פעילות/תחביב). 6-8/9-11 לא
+  נגעו. כסף נשאר הצעה-מאושרת-הורה (לא נזרע). seed data בלבד → onboarding חדש.
+- **Pattern to watch:** פרס מבוגר צריך להיות **גישה שההורה שולט בה**, לא חפץ/אירוע
+  ילדותי. בדוק שהפריט ה-`large` של כל מוטיבטור מתאים לגיל **המבוגר ביותר** בטווח,
+  ושהוא ניטרלי-מגדר (הזריעה gender-blind). אל תיגע בטווחים צעירים כששׁמם משותף.
+- **סטטוס:** `resolved` (this package)
+- **קשור ל:** `pkg/teen-rewards`, `onboardingData.ts` (`REWARD_PICKS`),
+  `money-conversion-reward`, IN-2026-12-09-01 (teen-routines)
+
 ---
 
 ## איך למלא ערך חדש

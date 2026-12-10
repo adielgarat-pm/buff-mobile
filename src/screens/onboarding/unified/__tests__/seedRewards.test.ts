@@ -45,3 +45,43 @@ describe('buildSeedRewards — parity with the onboarding inline builder', () =>
     expect(buildSeedRewards(['money'], '9-11', { fallback: false })).toEqual([]);
   });
 });
+
+// pkg/teen-rewards — teens (12-18) get access-based rewards the parent controls
+// (friends/space/rides/autonomy), never the young "pajama party" default.
+describe('teen rewards (pkg/teen-rewards)', () => {
+  const en = (rs: RewardItem[]) => rs.map(r => pickLang(r.title, 'en'));
+  const TEEN: AgeGroup[] = ['12-14', '15-18'];
+
+  test('social → friends-night + curfew, never pajama party', () => {
+    for (const age of TEEN) {
+      const titles = en(buildSeedRewards(['social'], age));
+      expect(titles).toEqual([
+        "A night with friends — your pick, the living room's yours",
+        'Extended curfew by 30 minutes',
+      ]);
+      expect(titles.some(t => t.includes('Pajama party'))).toBe(false);
+      expect(titles.some(t => t.includes('Family movie night'))).toBe(false);
+    }
+  });
+
+  test('privileges → ride + living room + favorite activity', () => {
+    for (const age of TEEN) {
+      const titles = en(buildSeedRewards(['privileges'], age));
+      expect(titles).toEqual([
+        'A special ride — you pick where (friends, a club, a hangout)',
+        "The living room's yours for the evening — a movie, gaming, or friends",
+        'Your favorite activity or hobby — your pick',
+      ]);
+    }
+  });
+
+  test('money is never auto-seeded at any age (parent-confirmed suggestion only)', () => {
+    for (const age of AGES) {
+      expect(buildSeedRewards(['money'], age, { fallback: false })).toEqual([]);
+    }
+  });
+
+  test('younger bands are untouched — pajama party stays a 9-11 social reward', () => {
+    expect(en(buildSeedRewards(['social'], '9-11'))).toContain('Pajama party — 2 friends + movie');
+  });
+});
