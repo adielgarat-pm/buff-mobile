@@ -3,8 +3,8 @@
 > מפת השטח של ADHD apps לילדים ומשפחות.
 > מסמך הפנייה לכל פוסט, ad, פיץ׳, או תגובה לפורום שבה צריך להגיד "ולמה אנחנו, ולא X?"
 
-**עודכן:** 2026-05-30
-**מקור:** מחקר ראשוני — fetches של 6 לנדינג-פייגז של מתחרים, ראיון Joon ב-PRD §3.2, BUFF_VALUES §Pillars. תוספת 2026-05-23: צפייה ראשונית ב-Generic Chore App indirect challenger (§3.8). תוספת 2026-05-30: live competitive ad-creative research — actual Reels/TikToks/ads per competitor + cross-cutting patterns (§3.9).
+**עודכן:** 2026-12-14
+**מקור:** מחקר ראשוני — fetches של 6 לנדינג-פייגז של מתחרים, ראיון Joon ב-PRD §3.2, BUFF_VALUES §Pillars. תוספת 2026-05-23: צפייה ראשונית ב-Generic Chore App indirect challenger (§3.8). תוספת 2026-05-30: live competitive ad-creative research — actual Reels/TikToks/ads per competitor + cross-cutting patterns (§3.9). תוספת 2026-12-14: Pupwell — adjacent ADHD content-engine case, mascot-as-educator short-form series (§3.10).
 **שפה:** הסברים בעברית. ציטוטי מתחרים תמיד במקור (עברית או אנגלית לפי המקור).
 
 ---
@@ -32,6 +32,7 @@
 | **Tiimo** | Visual Planner | All ages, all neurotypes | Visual scheduling + EF support | "A visual AI planner built for real life." | 🟡 רוחבי, לא ADHD-family |
 | **Cozi Family** | Family Organizer | All families | Shared calendar | "FAMILY LIFE. SIMPLIFIED." | 🟢 לא ADHD בכלל, השוואה שגויה |
 | **Generic Chore Apps (HE indie)** | Non-ADHD chore-tracker | 6–10 (est) | Stars + leaderboard + collectibles | (HE only, no docs) | ⚪ **Indirect — case study §3.8** |
+| **Pupwell** | ADHD habit/focus app (**adults**) | Adults, ND | Gentle self-tracking + lofi focus | (content series: *"ADHD and X. Explained by a puppy"*) | ⚪ **Adjacent — content-engine case §3.10** |
 | **Routinely** | (לא אומת — דומיין לא מגיב) | — | — | — | ⚪ unverified |
 
 **מסקנה מהירה:** Joon ו-Savvy Kid הם האיומים הישירים. Brili פינתה שטח. Goally הוא choke לאחור (hardware-locked, גילים נמוכים מדי).
@@ -457,6 +458,61 @@
 - [BUFF_MESSAGING.md §8.3](BUFF_MESSAGING.md) — IG Reels channel guidelines (updated 2026-05-30 with research specifics)
 - [BUFF_BRAND.md §6-7](BUFF_BRAND.md) — visual identity (dark canvas + neon green) that gives BUFF the unused "cinematic" creative lane
 - [BUFF_VALUES.md](BUFF_VALUES.md) — Values Check (especially Pillar 2: copy must not shame parent any more than it would shame kid)
+
+---
+
+### 3.10 Pupwell — Adjacent Content-Engine Case (observed 2026-12-14)
+
+**הקטגוריה השנייה במסמך שאינה מתחרה ישיר — אבל מסיבה אחרת מ-§3.8.** Ohana גנב *positioning move*. Pupwell מדגים *מנוע הפצה* — סדרת תוכן קצר שבה מסקוט (גור מצויר) מסביר רעיון ADHD אחד לסרטון, ובונה קהל אורגני. **המוצר שלהם לא רלוונטי לנו (מבוגרים); מנוע התוכן שלהם — כן.** זה ה-case הראשון שממחיש בפועל את ה-empty lane שתועד ב-§3.9 (mascot-as-educator / kid-led voice / one-idea-per-video).
+
+**Source:** נצפה ע"י Adi דרך סרטון בפייסבוק, 2026-12-14. אימות נתמך: [App Store](https://apps.apple.com/ua/app/pupwell-habit-tracker-focus/id6831336724) (Pupwell — Habit Tracker & Focus, mindviadigital), [Google Play](https://play.google.com/store/apps/details?id=com.mindviadigital.pupwell), ערוץ [@pupwell_app](https://www.youtube.com/@pupwell_app). **לא בוצע fetch ישיר** — trypupwell.app ו-youtube.com חסומים ב-network allowlist של סשן ה-cloud; הפרופיל נבנה מ-listings + WebSearch snippets + צפיית Adi.
+
+⚠️ **שתי התנגשויות שם** (לתעד כדי לא להתבלבל בחיפוש עתידי): (1) "Pupwell: Puppy & Dog Training" — אפליקציית אילוף כלבים, **לא קשורה**. (2) pupwell.com — מותג טיפוח/גרומינג, **לא קשור**. ה-ADHD-one הוא ה-habit tracker של mindviadigital + הערוץ @pupwell_app.
+
+**Positioning (מתוך ה-listings; paraphrase אלא אם במרכאות):**
+- Habit tracker + task planner עדין ל-"executive dysfunction" ו-"task paralysis".
+- מיועד ל-*"overactive, overwhelmed, or neurodivergent minds"* (verbatim fragment).
+- lofi focus timer; יומן on-device; voice entries + partner/friend sharing ב-Plus tier; אפשרות גרמנית.
+
+**Content format (הלקח המרכזי):** פורמט short-form חוזר — *"ADHD and [נושא]. Explained by a puppy"* (לדוגמה *"ADHD and Acting Normal"*, *"ADHD and 'OK'"*). רעיון אחד לסרטון, גור מצויר + טקסט על המסך (קריא מושתק), CTA להורדת האפליקציה.
+
+**Audience:** מבוגרים נוירו-דיברגנטיים, self-directed. **לא ילדים, לא משפחות, לא 6–18.** זו הסיבה ש-⚪ adjacent ולא 🔴/🟡.
+
+**גודל קהל:** ~48K עוקבים בפייסבוק — **ספירת Adi (צפייה), לא מאומת עצמאית.**
+
+#### מה Pupwell נותן לנו (הטריטוריה שכבר סימנו — עכשיו עם proof-of-concept)
+
+1. **מסקוט-כמחנך פותר את "אסור פני ילד" (§3.9 visual rule).** Joon = Doter, Goally = hand-on-tablet, Pupwell = גור. **ל-BUFF כבר יש את ה-asset — BUDDY.** סדרת *"ADHD, מוסבר ע"י BUDDY"* נותנת את ה-kid-led/explainer lane, וה-מסקוט-בסרטון = מסקוט-באפליקציה (product familiarity חינם).
+2. **רעיון אחד לסרטון = משמעת הפקה בת-קיימא.** ה-counter-example הישיר ללקח Brili (§3.4 — "צילמו פעם אחת ושתקו"). פורמט זול, קצב גבוה, ראש-משפך הכי זול שאפשר להריץ pre-Play-Store; מחמם pool ל-retargeting בתשלום.
+3. **Organic-first acquisition.** אם הקהל נבנה דרך תוכן ולא תקציב — עלות רכישה נמוכה משמעותית מ-paid Reels. מתאים לשלב ה-MVP.
+
+#### מה זה עולה ל-Pupwell / למה לא מתחרה ישיר
+
+- ❌ קהל מבוגרים — אין family-system, אין parent-interface.
+- ❌ המוצר self-tracking/journaling — לא רלוונטי ל-6–18 scaffolding.
+- ⚠️ **Values flag — טון.** *"Acting normal"* ממסגר ADHD כמשהו ל**מסך/להסתיר**. זה מנוגד ל-Pillar 1 (strengths-based) ול-Pillar 2 (non-shaming) ב-[BUFF_VALUES.md](BUFF_VALUES.md). **לאמץ את הפורמט, לא את ה-framing.** BUDDY לא "עוזר לך להיראות נורמלי" — BUDDY עוזר לך לנהל את היום שלך.
+
+#### מה Pupwell מפנה לנו (טריטוריה ששלנו)
+
+- כל ה-ADHD-kids/family space.
+- מסקוט שהוא *partner* (BUDDY נותן, לא לוקח) מול המסקוט הגנרי שלהם.
+- Topic framing של parent-and-kid במקום self-directed.
+
+#### Vs BUFF — short pitch (HE, founder voice)
+
+> *"Pupwell מסביר ADHD יפה — למבוגר, על עצמו. BUFF עובדת שם שבו הקרב באמת קורה: בין הורה לילד. אותו רעיון של מסקוט שמסביר — אבל BUDDY מדבר אל המשפחה, לא אל יחיד."*
+
+#### Persona match
+
+- ✅ **P5 (Coach-Curious)** — צורכת תוכן ADHD חינוכי; הפורמט מהדהד.
+- ✅ **P2 (Post-Diagnosis, cautious)** — "רעיון אחד לסרטון" מנגיש הבנה בלי overwhelm.
+- ❌ **לא P1 (Exhausted Morning)** — Pupwell לא פותר את עומס הבוקר המשפחתי.
+
+#### Cross-links
+
+- [§3.9](#39-category-creative-execution-patterns-2026-05-30-research) — ה-empty lanes (mascot-as-educator, kid-led voice, reads-muted) ש-Pupwell מוכיח בפועל.
+- [BUFF_MESSAGING.md §6](BUFF_MESSAGING.md) — Reels script templates; סדרת *"ADHD, מוסבר ע"י BUDDY"* תתועד שם אם Adi תבחר להריץ אותה.
+- [BUFF_VALUES.md](BUFF_VALUES.md) — Pillar 1+2 (ה-Values flag על "acting normal").
 
 ---
 
