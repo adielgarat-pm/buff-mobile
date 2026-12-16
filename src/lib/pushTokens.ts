@@ -12,6 +12,7 @@
 
 import * as Notifications from 'expo-notifications';
 import * as Localization from 'expo-localization';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { supabase } from '../integrations/supabase/client';
 import { logPushStep } from './pushTelemetry';
@@ -68,9 +69,24 @@ export async function requestNotificationPermission(): Promise<boolean> {
  * (Phase 3 unblocks this — Edge Function will accept Expo tokens via Expo's
  * push gateway OR native FCM tokens directly).
  */
+/**
+ * The EAS projectId. getExpoPushTokenAsync() needs it explicitly in production
+ * builds — without it the native call throws ("No projectId found"), which the
+ * funnel telemetry showed as ~65% of parent get_token failures (audit 2026-12-16,
+ * pkg/parent-coach-push Phase 0). Read from app.json extra.eas.projectId; the
+ * hardcoded fallback mirrors webPushRegistration.ts (Metro does not populate
+ * expoConfig.extra on web). The projectId is public (it ships in app.json), so
+ * hardcoding it is safe.
+ */
+const EAS_PROJECT_ID =
+  (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId ??
+  '8796128b-5e2d-4c0e-9c41-016e87c62ab7';
+
 export async function getPushToken(): Promise<string | null> {
   try {
-    const tokenResult = await Notifications.getExpoPushTokenAsync();
+    const tokenResult = await Notifications.getExpoPushTokenAsync(
+      EAS_PROJECT_ID ? { projectId: EAS_PROJECT_ID } : undefined,
+    );
     const token = tokenResult.data ?? null;
     // Telemetry: a null token here is an otherwise-silent funnel drop (permission
     // granted but no token minted). See pushTelemetry.ts / SPEC.
