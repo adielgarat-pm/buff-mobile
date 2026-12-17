@@ -42,7 +42,7 @@ WHY BUFF IS DIFFERENT
 
 WHO BUFF IS FOR
 
-Parents tired of repeating themselves five times every morning. Parents who tried gamified chore apps that lost their novelty after week one. Parents of teens who say ADHD apps are "babyish." Parents who already follow positive discipline and want a tool that fits their values.
+Parents tired of repeating themselves five times every morning. Parents who tried gamified chore apps that lost their novelty after week one. Parents of teens who say ADHD apps are "babyish." Parents who'd rather coach than police, and want calmer mornings instead of another fight.
 
 FREE FOR YOUR WHOLE FAMILY
 
@@ -77,6 +77,10 @@ Adopted from Gemini's review (validated against our data + values):
 
 Reflecting Adi's decisions:
 - **Insights moved into FREE** (free now to prove the product; revisit at 100 active families). BUFF Coach upgrade = the non-insight extras (capture, timetable import, long-term trends) — this also removes the free/paid cannibalization Gemini flagged.
+
+## Second Gemini pass (2026-12-16)
+Gemini reviewed the **v1** base; v2 had already made ~90% of its Part A fixes independently (short desc ≤80, de-jargoned opening, "it tells you why" removed, Joon removed, plain-language free list, first-person founder, insights→free). Net change from this pass: the "positive discipline / fits their values" WHO line (Gemini flagged it as salesy/narrow) → "Parents who'd rather coach than police, and want calmer mornings instead of another fight." Kept a values-parent persona (didn't drop it) but in plain voice.
+Where I held judgment over Gemini: **monetization**. Gemini argued to drop the free weekly insight to protect the paid tier; we follow your decision — insights **free now** to prove the product, revisit at 100 active families. v2 already reflects that, so the cannibalization Gemini flagged is gone either way.
 
 ## Flags for Adi
 - The **BUFF Coach paid section** now lists capture/timetable/trends only (insights are free). This touches pricing copy — confirm it matches what you want live.

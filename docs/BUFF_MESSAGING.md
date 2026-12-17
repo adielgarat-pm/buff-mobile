@@ -229,28 +229,32 @@ _Alt (coach positioning, prior recommendation):_ `BUFF — ADHD Routine Coach` /
 _Why the change: the live title had drifted to "BUFF: Habit Quest Kids & Teens" with **no ADHD keyword** — the single highest-intent search term. Restored "ADHD" while keeping "Kids & Teens" (both high-value terms), dropping "Habit" to stay ≤30 chars._
 
 ### 5.2 Short description (80 chars max)
-**EN:** `Routine coaching for kids & teens with ADHD. Real rewards. Built to outgrow.`
-**HE:** `מאמן שגרה לילדים ונוער עם ADHD. פרסים אמיתיים. בנוי לעזוב.`
+**EN (v2, ≤80):** `ADHD routine coach for kids & teens. Real rewards, no guilt. Built to outgrow.`
+**HE:** `מאמן שגרה ל-ADHD לילדים ונוער. פרסים אמיתיים, בלי אשמה. בנוי לעזוב.`
 
 ### 5.3 Full description (4,000 chars max — Play Store standard)
+
+> **v2 (2026-12-16)** — Gemini-validated copy + parent-coach reframe + insights-free decision (`pkg/parent-coach-push`). Go-live: finalize/translate now, flip live as Phases 1–3 ship, so no claim runs ahead of the product.
 
 **EN:**
 ```
 Stop fighting task time. Start coaching it.
 
-BUFF helps families of kids with ADHD (ages 6–18) replace daily battles with daily wins. Built on positive coaching principles, BUFF scaffolds independence — so over time, kids outgrow the app.
+BUFF helps kids and teens with ADHD (ages 6 to 18) turn daily routine battles — homework, mornings, bedtime — into small daily wins. Kids build real habits step by step, until they don't need the app anymore.
 
 WHY BUFF IS DIFFERENT
 
 • Real rewards, not virtual coins: Kids earn toward things they actually want — a movie night, a concert ticket, a new gaming chair. No virtual pets that need feeding.
 
-• Two modes, one product: Buddy-led interface for ages 6–12, dashboard-style for 13–18 (co-designed by a teen with ADHD).
+• Two modes, one product: a buddy-led interface for ages 6–12, a dashboard for 13–18 (co-designed by a teen with ADHD).
 
-• Built to be outgrown: The goal is for your kid to not need this app. Phase 1: parent + app remind. Phase 4: kid self-initiates.
+• Celebrate the wins together: when your kid has a good day, BUFF makes it easy to share the moment and hand over the reward they earned — so the win lands with you, not just the app.
 
-• A small, absolute win: Demanding perfection paralyzes ADHD kids. BUFF calls a day a win at about 3 tasks done (or all of them, if fewer were set) — never 100%, never a percentage.
+• A coach in your pocket: on a rough day, get one practical idea to try — not another lecture, and never a report card on your kid.
 
-• Pause Mode: When life disrupts (illness, vacation, hard week), one button pauses everything without losing progress. Resume with "Welcome back."
+• A win doesn't require perfection: finishing 3 tasks (or whatever you set for the day) counts as a win. No percentages, no all-or-nothing pressure.
+
+• Pause Mode: sick day, vacation, or just a brutal week? One tap freezes reminders and progress with zero guilt. Pick back up whenever you're ready.
 
 • No surveillance: BUFF tracks task completion, nothing else. No location, no behavior monitoring.
 
@@ -258,24 +262,24 @@ WHY BUFF IS DIFFERENT
 
 WHO BUFF IS FOR
 
-Parents who are tired of repeating themselves five times every morning. Parents whose kid lost interest in Joon. Parents of teens who say ADHD apps are "babyish." Parents who already follow positive discipline and want a tool that aligns with their values.
+Parents tired of repeating themselves five times every morning. Parents who tried gamified chore apps that lost their novelty after week one. Parents of teens who say ADHD apps are "babyish." Parents who'd rather coach than police, and want calmer mornings instead of another fight.
 
 FREE FOR YOUR WHOLE FAMILY
 
-Unlimited kids and tasks, the buddy and all its skins, BUFFs and real rewards, Vibe Check, SOS and Pause Mode, reminders, the class timetable, activities and bag prep. No card needed.
+Unlimited kids and tasks, a customizable buddy, real-life rewards, quick mood check-ins, calm-down resets, Pause Mode, reminders, class schedules, activities and backpack prep — plus weekly coaching insights about your child and win moments you can celebrate together. No card needed.
 
-OPTIONAL AI COACH (BUFF COACH)
+OPTIONAL UPGRADE (BUFF COACH)
 
-Weekly insights about your child and what to try next, turning a photo or a note into tasks, and importing the class timetable from a photo (one free import for every family). $59.99/year or $9.99/month, renews automatically until you cancel. Every family gets 14 days of BUFF Coach free once their child completes a first task — no card, and nothing is charged when it ends. After that, one free coach insight every week.
+For parents who want more: turn a photo or a note into a ready task list, import the class timetable from a photo, and see long-term progress — how your kid moves from prompted to self-started, week over week. $59.99/year or $9.99/month, renews automatically until you cancel.
 
-FOUNDED BY A MOM WITH A MISSION
+WHY I BUILT BUFF
 
-BUFF was built by a mom of a teen with ADHD who couldn't find a single app that worked for both her younger kid and her teenager. Co-designed with her 15-year-old son.
+I'm a mom of a teen with ADHD. I couldn't find one app that worked for both a younger kid and a teenager — without nagging, and without feeling babyish — so my 15-year-old son and I built it together.
 
 Until they don't need us.
 ```
 
-**HE:** *(לתרגם בעת ההגשה לחנות הישראלית — שמרי על אותם 9 sections, אותו tone)*
+**HE:** *(לתרגם בעת ההגשה לחנות הישראלית — שמרי על אותם sections, אותו tone)*
 
 ### 5.4 Promotional text (Apple App Store 170 chars) — לעתיד iOS
 **EN:** `The ADHD app your kid grows out of. Real rewards, not virtual coins. Built for ages 6–18, co-designed with a teen who actually has ADHD.`
