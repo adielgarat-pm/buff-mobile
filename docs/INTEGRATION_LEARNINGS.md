@@ -14,6 +14,15 @@
 
 ## Implementation Notes
 
+### IN-2026-12-17-01: 🎯 getExpoPushTokenAsync() needs an explicit projectId on EAS builds — ~65% of parent token mints were failing
+
+- **תאריך:** 2026-12-17
+- **מקור:** CC — pkg/parent-coach-push Phase 0 reach audit. Push reached ~4 of 118 parents; `push_funnel_step` showed `get_token` at 15 error / 8 success (~65% failure), and all 102 token-less parents had `last_seen_at` (so **not** device topology — they opened the app).
+- **תיאור:** `getPushToken()` called `Notifications.getExpoPushTokenAsync()` with **no argument**. In an EAS build the SDK can't infer the EAS projectId at runtime (unlike Expo Go), so it throws and the token is never minted. Fix: pass `{ projectId }` explicitly, read from `Constants.expoConfig.extra.eas.projectId` with a hardcoded public fallback (`8796128b-…`, the same non-secret value already in `app.json`). `expo-constants` was already a transitive dep (used in `webPushRegistration.ts` + `ParentSettingsScreen.tsx`) → no new dependency.
+- **השפעה:** The single biggest push-reach lever. JS-only, fingerprint unchanged → OTA-compatible; reaches users on the next prod OTA/build. **Any future `getExpoPushTokenAsync` / `getDevicePushTokenAsync` call MUST pass `projectId`.** Confirmation = `get_token` success-rate telemetry after the next build (+ Hat-4).
+- **סטטוס:** `resolved` — shipped in #549 (merge `577d7da`), merged to main 2026-12-17. Live-reach confirmation pending the next build.
+- **קשור ל:** `src/lib/pushTokens.ts`, `app.json` (`expo.extra.eas.projectId`), `src/lib/pushTelemetry.ts`, `docs/sessions/parent-coach-push/`, #549
+
 ### IN-2026-12-07-01: 🚩 Multi-date task model — one task holding a list of dates (parent-task consolidation Way-2)
 
 - **תאריך:** 2026-12-07
