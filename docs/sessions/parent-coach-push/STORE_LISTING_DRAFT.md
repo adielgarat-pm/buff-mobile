@@ -59,7 +59,7 @@ I'm a mom of a teen with ADHD. I couldn't find one app that worked for both a yo
 Until they don't need us.
 ```
 
-**HE:** translate on submission (Israeli listing), same sections + tone.
+**HE:** full translation drafted in `docs/BUFF_MESSAGING.md §5.3` (v2 draft — needs humanizer + Gemini pass before publish).
 
 ---
 
