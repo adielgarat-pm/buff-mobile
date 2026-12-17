@@ -59,6 +59,7 @@ import { STICKER_CATALOG } from '../../lib/stickerCatalog';
 import { formatNum } from '../../lib/uiLocale';
 import { useInstallNudgeRegistration } from '../../components/install/InstallNudge';
 import { useRateNudgeRegistration } from '../../components/rate/RateNudge';
+import { useCoachOptinNudgeRegistration } from '../../components/nudges/CoachOptinNudge';
 import { hasWinningYesterday } from '../../lib/rateBuff/happyMoment';
 import { useActiveNudge } from '../../lib/nudges/nudgeManager';
 import type { RootStackParamList, ParentTabsParamList } from '../../navigation/types';
@@ -143,14 +144,29 @@ export default function ParentDashboardScreen() {
   // (pkg/rate-us-port). One slot, one winner via the Nudge Manager: install
   // (priority 20) beats rate (10), and a 7-day global cooldown stops stacking.
   const [nudgeDismissed, setNudgeDismissed] = useState(false);
+  // hasWinningYesterday loads async with the recaps — compute once and feed it to
+  // the happy-moment gate AND the manager's recomputeKey, so the single slot
+  // re-evaluates when it turns true after mount (otherwise a nudge whose signal
+  // arrives post-mount never shows).
+  const winningYesterday = hasWinningYesterday(yesterdayRecaps);
   useInstallNudgeRegistration(() => setNudgeDismissed(true));
   useRateNudgeRegistration(() => setNudgeDismissed(true), {
     enabled: !isChildPreview,
     // Happy-moment gate (pkg/rate-happy-moment): only ask while the parent is
     // looking at evidence of a winning yesterday.
-    positiveMoment: hasWinningYesterday(yesterdayRecaps),
+    positiveMoment: winningYesterday,
   });
-  const activeNudge = useActiveNudge({ suppressed: isChildPreview || nudgeDismissed });
+  // Win-anchored push opt-in (pkg/parent-coach-push Phase 0) — the reach lever:
+  // ask for push at the kid's win, the moment its benefit is concrete.
+  useCoachOptinNudgeRegistration(() => setNudgeDismissed(true), {
+    enabled: !isChildPreview,
+    positiveMoment: winningYesterday,
+    profileId: profile?.id ?? null,
+  });
+  const activeNudge = useActiveNudge({
+    suppressed: isChildPreview || nudgeDismissed,
+    recomputeKey: winningYesterday,
+  });
   // Phase 3 — Med reminder sheet, opened over the anchor modal from its meds
   // CTA. Stacked (anchor modal stays mounted underneath) so cancelling the
   // sheet returns to the recovery options without a re-open race.

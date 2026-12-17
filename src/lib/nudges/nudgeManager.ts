@@ -75,6 +75,14 @@ export interface UseActiveNudgeOptions {
    * slot stays empty regardless of registrations.
    */
   suppressed?: boolean;
+  /**
+   * An opaque value re-evaluated into the effect deps: change it to force a fresh
+   * eligibility sweep when a nudge's gate depends on state that arrives AFTER
+   * mount (e.g. hasWinningYesterday, which loads with the recaps). Without this
+   * the slot evaluates once and a nudge whose signal turns true later never
+   * appears. Optional + backward-compatible (undefined → evaluate once).
+   */
+  recomputeKey?: string | number | boolean;
 }
 
 /**
@@ -84,6 +92,7 @@ export interface UseActiveNudgeOptions {
  */
 export function useActiveNudge(opts: UseActiveNudgeOptions = {}): PassiveNudge | null {
   const suppressed = opts.suppressed ?? false;
+  const recomputeKey = opts.recomputeKey;
   const [active, setActive] = useState<PassiveNudge | null>(null);
 
   useEffect(() => {
@@ -119,7 +128,7 @@ export function useActiveNudge(opts: UseActiveNudgeOptions = {}): PassiveNudge |
     return () => {
       cancelled = true;
     };
-  }, [suppressed]);
+  }, [suppressed, recomputeKey]);
 
   return active;
 }

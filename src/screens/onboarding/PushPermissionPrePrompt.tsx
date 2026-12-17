@@ -23,7 +23,10 @@ import { useTranslation } from 'react-i18next';
 // promises ONE reminder at the routine's time, which is the value a shared-device
 // parent actually wants (the generic 'parent' copy offers them nothing). Body
 // interpolates {{task}}.
-export type PushPromptAudience = 'parent' | 'kid' | 'parent_routine';
+// 'parent_win' (pkg/parent-coach-push) is the win-anchored re-ask: shown on a
+// winning-yesterday dashboard, it offers a heads-up on the kid's good days —
+// the concrete benefit at its strongest moment (permission-priming research).
+export type PushPromptAudience = 'parent' | 'kid' | 'parent_routine' | 'parent_win';
 
 const DEFAULT_BUDDY_NAME = 'BUDDY';
 
@@ -45,6 +48,7 @@ const KEY_NS: Record<PushPromptAudience, string> = {
   parent: 'pushPrePrompt.parent',
   kid: 'pushPrePrompt.kid',
   parent_routine: 'pushPrePrompt.parentRoutine',
+  parent_win: 'pushPrePrompt.parentWin',
 };
 
 export const PushPermissionPrePrompt: React.FC<Props> = ({
