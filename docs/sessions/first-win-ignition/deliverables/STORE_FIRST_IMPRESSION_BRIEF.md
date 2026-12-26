@@ -54,17 +54,27 @@ banner strip on it (folds A4 in). D1 and D3 become screenshots 2–3.
 2. A yes on D2-as-first-screenshot direction, then CC drafts the exact headline strings →
    humanizer + Gemini pass → Adi approves → Adi loads into Play Console.
 
-## ✅ LOCKED copy — D2 first screenshot (Adi approved headline A, 2026-12-26)
-- **EN headline:** They run their own routine
-- **EN subline:** Built so your kid needs you less, week by week.
+## ✅ LOCKED copy — D2 first screenshot (Adi approved, Gemini-passed, 2026-12-26)
+- **EN headline:** They run their own routine.
+- **EN subline:** Shared wins that build real independence — until they've got it on their own.
 - **HE headline (draft, Adi to tune):** מנהלים את השגרה לבד
-- **HE subline (draft):** BUFF בנוי לגדול ממנו — פחות תלות, שבוע אחרי שבוע.
+- **HE subline (draft):** ניצחונות משותפים שבונים עצמאות אמיתית — עד שהם מסתדרים לבד.
 - **Trust strip:** Free · no card · no ads  /  חינם · בלי כרטיס · בלי פרסומות
+  (keep small/secondary — Gemini: "no card" can hint a lurking paywall if it dominates.)
 
-**Not live yet.** Goes live only after: (1) Adi's Gemini pass on the copy (pack below),
-(2) Adi's approval, (3) Adi loads into Play Console against the v25 assets.
+**Gemini pass: DONE** (synthesis below). **Still not live** — remaining: (1) tune HE,
+(2) Adi loads into Play Console against the v25 assets.
 
-## Gemini check pack (Adi pastes; goal-explicit)
+### Gemini synthesis (adopted / rejected, keeping our judgment)
+- ADOPTED: killed "needs you less" (a worry for ADHD parents, not a draw — points
+  obsolescence at the parent; we point it at the child mastering it themselves). Killed
+  "Built so…" (builder-intent filler) and "week by week" (rigid timeline). Adopted the
+  "until they've got it on their own" obsolescence framing.
+- REJECTED: Gemini's pain-led headline ("Stop being the nagging alarm") — leads with the
+  mechanic/grind, against Adi's standing rule to lead with independence/capable. Kept the
+  independence-led headline Adi chose.
+
+## Gemini check pack (used 2026-12-26; kept for the record)
 > You are reviewing a Google Play Store first-screenshot headline for BUFF, an app that
 > helps parents of ADHD kids (6–18) replace daily routine battles with shared "wins." The
 > product's sharpest promise is that the child becomes independent and eventually outgrows
